@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:AutoNexaAndroid.Models"
+             x:Class="AutoNexaAndroid.Pages.AdminSupportPage" Title="Support &amp; Dealers">
+    <Grid RowDefinitions="Auto,*" Padding="{StaticResource PagePadding}" RowSpacing="8">
+        <VerticalStackLayout Spacing="6">
+            <Label Text="Support &amp; Dealers" Style="{StaticResource TitleLabel}" />
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
+                <Button x:Name="TicketsChip" Text="Tickets" Style="{StaticResource ChipSelectedButton}" Clicked="OnTicketsClicked" />
+                <Button Grid.Column="1" x:Name="DealersChip" Text="Dealers" Style="{StaticResource ChipButton}" Clicked="OnDealersClicked" />
+                <Button Grid.Column="2" x:Name="DocsChip" Text="Documents" Style="{StaticResource ChipButton}" Clicked="OnDocsClicked" />
+            </Grid>
+            <ActivityIndicator x:Name="LoadingIndicator" IsRunning="False" IsVisible="False" />
+            <Label x:Name="StatusLabel" IsVisible="False" />
+        </VerticalStackLayout>
+        <RefreshView Grid.Row="1" x:Name="PullRefresh" Refreshing="OnPullRefresh"><Grid>
+            <CollectionView ItemSizingStrategy="MeasureAllItems" x:Name="TicketsList" SelectionMode="Single" SelectionChanged="OnTicketSelected">
+                <CollectionView.EmptyView><Label Text="No support tickets." Style="{StaticResource MutedLabel}" HorizontalOptions="Center" /></CollectionView.EmptyView>
+                <CollectionView.ItemTemplate><DataTemplate x:DataType="models:TicketDto">
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,10"><VerticalStackLayout Spacing="4">
+                        <Label Text="{Binding TitleText}" Style="{StaticResource CardTitleLabel}" />
+                        <Label Text="{Binding UserName}" Style="{StaticResource MutedLabel}" />
+                        <Label Text="{Binding StatusText}" TextColor="{Binding StatusColor}" />
+                        <Label Text="{Binding Message}" Style="{StaticResource CaptionLabel}" MaxLines="3" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout></Border>
+                </DataTemplate></CollectionView.ItemTemplate>
+            </CollectionView>
+            <CollectionView ItemSizingStrategy="MeasureAllItems" x:Name="DealersList" IsVisible="False">
+                <CollectionView.EmptyView><Label Text="No dealer applications." Style="{StaticResource MutedLabel}" HorizontalOptions="Center" /></CollectionView.EmptyView>
+                <CollectionView.ItemTemplate><DataTemplate x:DataType="models:DealerApplicationDto">
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,10"><VerticalStackLayout Spacing="4">
+                        <Label Text="{Binding ShopName}" Style="{StaticResource CardTitleLabel}" />
+                        <Label Text="{Binding DetailText}" Style="{StaticResource MutedLabel}" />
+                        <Label Text="{Binding StatusText}" TextColor="{Binding StatusColor}" />
+                        <FlexLayout Wrap="Wrap" Direction="Row">
+                            <Button Text="Approve Dealer" Style="{StaticResource SmallButton}" Margin="0,4,6,0" Clicked="OnApproveDealerClicked" />
+                            <Button Text="Reject / Demote" Style="{StaticResource SmallDangerButton}" Margin="0,4,6,0" Clicked="OnRejectDealerClicked" />
+                        </FlexLayout>
+                    </VerticalStackLayout></Border>
+                </DataTemplate></CollectionView.ItemTemplate>
+            </CollectionView>
+            <CollectionView ItemSizingStrategy="MeasureFirstItem" x:Name="DocsList" IsVisible="False">
+                <CollectionView.EmptyView><Label Text="No dealer documents." Style="{StaticResource MutedLabel}" HorizontalOptions="Center" /></CollectionView.EmptyView>
+                <CollectionView.ItemTemplate><DataTemplate x:DataType="models:DealerDocumentDto">
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,10"><VerticalStackLayout Spacing="4">
+                        <Label Text="{Binding DetailText}" Style="{StaticResource CardTitleLabel}" />
+                        <Button Text="View Document" Style="{StaticResource SmallButton}" HorizontalOptions="Start" Clicked="OnViewDocClicked" />
+                    </VerticalStackLayout></Border>
+                </DataTemplate></CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid></RefreshView>
+    </Grid>
+</ContentPage>

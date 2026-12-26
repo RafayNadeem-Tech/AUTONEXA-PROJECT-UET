@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="AutoNexaAndroid.Pages.ProofViewerPage" Title="View File">
+    <Grid RowDefinitions="*,Auto" Padding="16">
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout Spacing="10">
+                <Label x:Name="TitleLabel" Style="{StaticResource SubheadingLabel}" />
+                <ActivityIndicator x:Name="LoadingIndicator" IsRunning="False" IsVisible="False" />
+                <Label x:Name="StatusLabel" IsVisible="False" />
+                <Image x:Name="ProofImage" Aspect="AspectFit" HeightRequest="520" IsVisible="False"
+                       SemanticProperties.Description="Payment proof or document image" />
+                <Label x:Name="PdfLabel" IsVisible="False" Style="{StaticResource MutedLabel}"
+                       Text="This file is a PDF. Tap Open / Share to view it in a PDF app." />
+            </VerticalStackLayout>
+        </ScrollView>
+        <Button Grid.Row="1" x:Name="OpenButton" Text="Open / Share File" Clicked="OnOpenClicked" />
+    </Grid>
+</ContentPage>

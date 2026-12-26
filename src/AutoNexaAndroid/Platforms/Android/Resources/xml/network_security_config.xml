@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RELEASE config: HTTPS only, cleartext OFF for every host,
+     including localhost and LAN IPs. The Wi-Fi demo server setting
+     exists only in Debug builds, which swap in
+     ResourcesDebug/xml/network_security_config.xml instead
+     (see AutoNexaAndroid.csproj). Never add a cleartext exception
+     here for a real server. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>

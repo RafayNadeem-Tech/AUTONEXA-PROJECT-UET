@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>AutoNexaBackend</RootNamespace>
+    <!-- Run through dotnet.exe instead of an unsigned .exe, so Windows
+         Smart App Control is less likely to block it on Rafay's PC. -->
+    <UseAppHost>false</UseAppHost>
+    <NoWarn>CS8632</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- MySQL 8.0 driver (MIT). Connection secret only from the
+         AUTONEXA_MYSQL_CONNECTION environment variable. -->
+    <PackageReference Include="MySqlConnector" Version="2.6.2" />
+    <!-- Managed image decode/re-encode (MIT/Unlicense): strips polyglot
+         payloads + metadata and makes list thumbnails. No native DLL. -->
+    <PackageReference Include="StbImageSharp" Version="2.30.16" />
+    <PackageReference Include="StbImageWriteSharp" Version="1.16.7" />
+  </ItemGroup>
+</Project>

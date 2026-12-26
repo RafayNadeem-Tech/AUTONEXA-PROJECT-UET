@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:AutoNexaAndroid.Models"
+             x:Class="AutoNexaAndroid.Pages.AdminMorePage" Title="Bookings &amp; Audit">
+    <Grid RowDefinitions="Auto,*" Padding="{StaticResource PagePadding}" RowSpacing="8">
+        <VerticalStackLayout Spacing="6">
+            <Label Text="Bookings, Inspection, Audit" Style="{StaticResource TitleLabel}" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                <Button x:Name="BookingsChip" Text="Bookings" Style="{StaticResource ChipSelectedButton}" Clicked="OnBookingsClicked" />
+                <Button Grid.Column="1" x:Name="AuditChip" Text="Audit Log" Style="{StaticResource ChipButton}" Clicked="OnAuditClicked" />
+            </Grid>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                <Button Text="Run Reminders" Style="{StaticResource SmallButton}" Clicked="OnRemindersClicked" />
+                <Button Grid.Column="1" Text="Add Inspection" Style="{StaticResource SmallButton}" Clicked="OnToggleInspectionClicked" />
+            </Grid>
+            <Border x:Name="InspectionForm" Style="{StaticResource GroupedPanel}" IsVisible="False">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Inspection report" Style="{StaticResource CardTitleLabel}" />
+                    <Border Style="{StaticResource InputBorder}"><Entry x:Name="InspectionCarEntry" Placeholder="Car ID" Keyboard="Numeric" /></Border>
+                    <Border Style="{StaticResource InputBorder}"><Entry x:Name="InspectorEntry" Placeholder="Inspector name" /></Border>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Border Style="{StaticResource InputBorder}"><Entry x:Name="PassedEntry" Placeholder="Passed points" Keyboard="Numeric" /></Border>
+                        <Border Style="{StaticResource InputBorder}" Grid.Column="1"><Entry x:Name="TotalEntry" Placeholder="Total points" Keyboard="Numeric" /></Border>
+                    </Grid>
+                    <Border Style="{StaticResource InputBorder}"><Picker x:Name="ResultPicker"><Picker.Items><x:String>Pass</x:String><x:String>Conditional</x:String><x:String>Fail</x:String></Picker.Items></Picker></Border>
+                    <Border Style="{StaticResource InputBorder}"><Editor x:Name="ChecklistEditor" Placeholder="Checklist: engine, tyres, brakes, documents..." AutoSize="TextChanges" /></Border>
+                    <Border Style="{StaticResource InputBorder}"><Editor x:Name="InspectionNotesEditor" Placeholder="Report notes" AutoSize="TextChanges" /></Border>
+                    <Button Text="Save Inspection" Clicked="OnSaveInspectionClicked" />
+                </VerticalStackLayout>
+            </Border>
+            <ActivityIndicator x:Name="LoadingIndicator" IsRunning="False" IsVisible="False" />
+            <Label x:Name="StatusLabel" IsVisible="False" />
+        </VerticalStackLayout>
+        <RefreshView Grid.Row="1" x:Name="PullRefresh" Refreshing="OnPullRefresh"><Grid>
+            <CollectionView ItemSizingStrategy="MeasureAllItems" x:Name="BookingsList" RemainingItemsThreshold="5" RemainingItemsThresholdReached="OnLoadMoreBookings">
+                <CollectionView.EmptyView><Label Text="No bookings yet." Style="{StaticResource MutedLabel}" HorizontalOptions="Center" /></CollectionView.EmptyView>
+                <CollectionView.ItemTemplate><DataTemplate x:DataType="models:BookingDto">
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,10"><VerticalStackLayout Spacing="4">
+                        <Label Text="{Binding CarName}" Style="{StaticResource CardTitleLabel}" />
+                        <Label Text="{Binding BuyerText}" Style="{StaticResource MutedLabel}" />
+                        <Label Text="{Binding StatusText}" Style="{StaticResource CaptionLabel}" />
+                        <Label Text="{Binding TokenText}" TextColor="{Binding TokenColor}" />
+                        <Label Text="{Binding DeliveryText}" Style="{StaticResource CaptionLabel}" />
+                        <Button Text="Change Delivery Stage" Style="{StaticResource SmallButton}" HorizontalOptions="Start" Clicked="OnStageClicked" />
+                    </VerticalStackLayout></Border>
+                </DataTemplate></CollectionView.ItemTemplate>
+            </CollectionView>
+            <CollectionView ItemSizingStrategy="MeasureFirstItem" x:Name="AuditList" IsVisible="False">
+                <CollectionView.EmptyView><Label Text="No audit entries." Style="{StaticResource MutedLabel}" HorizontalOptions="Center" /></CollectionView.EmptyView>
+                <CollectionView.ItemTemplate><DataTemplate x:DataType="models:AuditDto">
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,10"><VerticalStackLayout Spacing="4">
+                        <Label Text="{Binding DetailText}" Style="{StaticResource CardTitleLabel}" />
+                        <Label Text="{Binding DateText}" Style="{StaticResource MutedLabel}" />
+                    </VerticalStackLayout></Border>
+                </DataTemplate></CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid></RefreshView>
+    </Grid>
+</ContentPage>

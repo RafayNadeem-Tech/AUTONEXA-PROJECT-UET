@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:AutoNexaAndroid.Models"
+             x:Class="AutoNexaAndroid.Pages.WishlistPage" Title="Wishlist">
+    <Grid RowDefinitions="Auto,*">
+        <VerticalStackLayout Grid.Row="0" Padding="16,10,16,4">
+            <Label Text="Saved deals &amp; favourite cars" Style="{StaticResource TitleLabel}" />
+            <Label x:Name="StatusLabel" IsVisible="False" />
+        </VerticalStackLayout>
+        <RefreshView Grid.Row="1" x:Name="PullRefresh" Refreshing="OnPullRefresh">
+            <ScrollView>
+                <VerticalStackLayout Spacing="4" Padding="0,0,0,24">
+                    <Label Text="Saved group deals" Style="{StaticResource HeadingLabel}" Margin="16,8,16,4" />
+                    <Label x:Name="EmptyDealsLabel" Style="{StaticResource MutedLabel}" Margin="16,0" />
+                    <CollectionView ItemSizingStrategy="MeasureAllItems" x:Name="DealsList" HeightRequest="0">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:DealDto">
+                                <Border AutomationId="autonexa-card" Style="{StaticResource Card}" Padding="0" Margin="16,0,16,12">
+                                    <VerticalStackLayout>
+                                        <Image Source="{Binding PictureUrl}" HeightRequest="210" Aspect="AspectFill" />
+                                        <VerticalStackLayout Padding="14,10" Spacing="3">
+                                            <Label Text="{Binding CarName}" Style="{StaticResource SubheadingLabel}" />
+                                            <Label Text="{Binding GroupPriceOnlyText}" Style="{StaticResource PriceLabel}" MaxLines="1" LineBreakMode="NoWrap" />
+                                            <ProgressBar Progress="{Binding Progress}" ProgressColor="{Binding ProgressColor}" />
+                                            <Label Text="{Binding ProgressText}" Style="{StaticResource CaptionLabel}" />
+                                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                                <Button Grid.Column="0" Text="Open Deal" Style="{StaticResource SmallButton}"
+                                                        Clicked="OnOpenDealClicked" />
+                                                <Button Grid.Column="1" Text="Remove" Style="{StaticResource SmallDangerButton}"
+                                                        Clicked="OnRemoveDealClicked" />
+                                            </Grid>
+                                        </VerticalStackLayout>
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                    <Label Text="Favourite cars" Style="{StaticResource HeadingLabel}" Margin="16,8,16,4" />
+                    <Label x:Name="EmptyCarsLabel" Style="{StaticResource MutedLabel}" Margin="16,0" />
+                    <CollectionView ItemSizingStrategy="MeasureAllItems" x:Name="CarsList" HeightRequest="0">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:CarDto">
+                                <Border AutomationId="autonexa-card" Style="{StaticResource Card}" Padding="0" Margin="16,0,16,12">
+                                    <VerticalStackLayout>
+                                        <Image Source="{Binding PictureUrl}" HeightRequest="210" Aspect="AspectFill" />
+                                        <VerticalStackLayout Padding="14,10" Spacing="3">
+                                            <Label Text="{Binding Title}" Style="{StaticResource SubheadingLabel}" />
+                                            <Label Text="{Binding GroupPriceOnlyText}" Style="{StaticResource PriceLabel}" MaxLines="1" LineBreakMode="NoWrap" />
+                                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                                <Button Grid.Column="0" Text="Open Car" Style="{StaticResource SmallButton}"
+                                                        Clicked="OnOpenCarClicked" />
+                                                <Button Grid.Column="1" Text="Remove" Style="{StaticResource SmallDangerButton}"
+                                                        Clicked="OnRemoveCarClicked" />
+                                            </Grid>
+                                        </VerticalStackLayout>
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

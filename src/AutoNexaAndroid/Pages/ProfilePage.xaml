@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="AutoNexaAndroid.Pages.ProfilePage" Title="Profile">
+    <RefreshView x:Name="PullRefresh" Refreshing="OnPullRefresh">
+        <ScrollView>
+            <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="6">
+                <Border Style="{StaticResource Card}" Padding="20,18">
+                    <VerticalStackLayout Spacing="3">
+                        <Image Source="{AppThemeBinding Light=logo_light.png, Dark=logo_dark.png}" HeightRequest="131" WidthRequest="200" Aspect="AspectFit" HorizontalOptions="Center"
+                               SemanticProperties.Description="AutoNexa Golden Apex logo" />
+                        <Label x:Name="NameLabel" Style="{StaticResource TitleLabel}" FontSize="22" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+                        <Border Style="{StaticResource WarningPill}" HorizontalOptions="Center">
+                            <Label x:Name="RoleLabel" Style="{StaticResource WarningBadgeLabel}" />
+                        </Border>
+                        <Label x:Name="EmailLabel" Style="{StaticResource CaptionLabel}" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+                        <Label x:Name="IdentityLabel" Style="{StaticResource CaptionLabel}" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </Border>
+                <ActivityIndicator x:Name="LoadingIndicator" IsRunning="False" IsVisible="False" />
+                <Label x:Name="StatusLabel" IsVisible="False" />
+                <VerticalStackLayout Spacing="0">
+                        <Button x:Name="AdminButton" Text="Admin  >" Style="{StaticResource HubRowButton}"
+                                IsVisible="False" Clicked="OnAdminClicked" />
+                        <Button x:Name="DealerButton" Text="Dealer  >" Style="{StaticResource HubRowButton}"
+                                IsVisible="False" Clicked="OnDealerClicked" />
+                        <Button Text="Identity (CNIC)  >" Style="{StaticResource HubRowButton}" Clicked="OnIdentityClicked" />
+                        <Button Text="Become a Dealer  >" Style="{StaticResource HubRowButton}" Clicked="OnDealerApplyClicked" />
+                        <Button Text="Wishlist &amp; Favourites  >" Style="{StaticResource HubRowButton}" Clicked="OnWishlistClicked" />
+                        <Button Text="Compare Cars  >" Style="{StaticResource HubRowButton}" Clicked="OnCompareClicked" />
+                        <Button Text="EMI Calculator  >" Style="{StaticResource HubRowButton}" Clicked="OnCalculatorClicked" />
+                        <Button Text="Support  >" Style="{StaticResource HubRowButton}" Clicked="OnSupportClicked" />
+                        <Button Text="Appearance &amp; Language  >" Style="{StaticResource HubRowButton}" Clicked="OnAppearanceClicked" />
+                        <Button Text="Security  >" Style="{StaticResource HubRowButton}" Clicked="OnSecurityClicked" />
+                        <Button Text="Terms &amp; Privacy  >" Style="{StaticResource HubRowButton}" Clicked="OnTermsClicked" />
+                </VerticalStackLayout>
+                <Border Style="{StaticResource GroupedPanel}">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Referral" Style="{StaticResource SubheadingLabel}" />
+                        <Label x:Name="ReferralLabel" Style="{StaticResource MutedLabel}" />
+                        <Button Text="Share Invite" Style="{StaticResource SecondaryButton}" Clicked="OnShareInviteClicked" />
+                        <Label x:Name="PushLabel" Style="{StaticResource CaptionLabel}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Style="{StaticResource MenuRowCard}"><Button Text="Logout" Style="{StaticResource HubRowButton}" TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" Clicked="OnLogoutClicked" /></Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="AutoNexaAndroid.Pages.TicketDetailPage" Title="Support Ticket">
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="6">
+            <Label x:Name="TitleLabel" Style="{StaticResource TitleLabel}" />
+            <Label x:Name="StatusTextLabel" FontAttributes="Bold" />
+            <Label x:Name="MessageLabel" />
+            <Label Text="Replies" Style="{StaticResource HeadingLabel}" />
+            <Label x:Name="RepliesLabel" Style="{StaticResource MutedLabel}" />
+            <Label Text="Your reply" Style="{StaticResource FieldLabel}" />
+            <Border Style="{StaticResource InputBorder}"><Editor x:Name="ReplyEditor" Placeholder="Type reply" HeightRequest="110" /></Border>
+            <Label x:Name="StatusLabel" IsVisible="False" />
+            <Button x:Name="SendButton" Text="Send Reply" Clicked="OnSendClicked" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

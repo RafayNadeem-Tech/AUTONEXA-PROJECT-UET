@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Native Android accents. colorPrimaryDark is the status bar
+         before MAUI loads: white (Light default), never gold.
+         ThemeService recolours status/nav bars on every switch. -->
+    <color name="colorPrimary">#FFFFFF</color>
+    <color name="colorPrimaryDark">#FFFFFF</color>
+    <color name="colorAccent">#C5A059</color>
+</resources>

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:AutoNexaAndroid.Models"
+             x:Class="AutoNexaAndroid.Pages.AdminCarsDealsPage" Title="Cars &amp; Deals">
+    <Grid RowDefinitions="Auto,*" Padding="{StaticResource PagePadding}" RowSpacing="8">
+        <VerticalStackLayout Spacing="6">
+            <Label Text="Cars &amp; Deals" Style="{StaticResource TitleLabel}" />
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
+                <Button x:Name="CarsChip" Text="Cars" Style="{StaticResource ChipSelectedButton}" Clicked="OnCarsClicked" />
+                <Button Grid.Column="1" x:Name="DealsChip" Text="Deals" Style="{StaticResource ChipButton}" Clicked="OnDealsClicked" />
+                <Button Grid.Column="2" x:Name="QuotesChip" Text="Quotes" Style="{StaticResource ChipButton}" Clicked="OnQuotesClicked" />
+            </Grid>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                <Button Text="Add Car + Pictures" Style="{StaticResource SmallButton}" Clicked="OnAddCarClicked" />
+                <Button Grid.Column="1" Text="Create Deal" Style="{StaticResource SmallButton}" Clicked="OnToggleDealClicked" />
+            </Grid>
+            <Border x:Name="DealForm" Style="{StaticResource GroupedPanel}" IsVisible="False">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Create group deal" Style="{StaticResource CardTitleLabel}" />
+                    <Border Style="{StaticResource InputBorder}"><Entry x:Name="DealVehicleEntry" Placeholder="Car ID (see Cars list)" Keyboard="Numeric" /></Border>
+                    <Border Style="{StaticResource InputBorder}"><Entry x:Name="DealTargetEntry" Placeholder="Target group size, e.g. 10" Keyboard="Numeric" /></Border>
+                    <Border Style="{StaticResource InputBorder}"><Entry x:Name="DealDiscountEntry" Placeholder="Discount percent, e.g. 5" Keyboard="Numeric" /></Border>
+                    <Label Text="Deadline" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource InputBorder}"><DatePicker x:Name="DealDeadlinePicker" /></Border>
+                    <Button Text="Create Deal" Clicked="OnCreateDealClicked" />
+                </VerticalStackLayout>
+            </Border>
+            <ActivityIndicator x:Name="LoadingIndicator" IsRunning="False" IsVisible="False" />
+            <Label x:Name="StatusLabel" IsVisible="False" />
+        </VerticalStackLayout>
+        <RefreshView Grid.Row="1" x:Name="PullRefresh" Refreshing="OnPullRefresh">
+            <Grid>
+                <CollectionView ItemSizingStrategy="MeasureAllItems" x:Name="CarsList">
+                    <CollectionView.EmptyView><Label Text="No cars yet. Tap Add Car." Style="{StaticResource MutedLabel}" HorizontalOptions="Center" /></CollectionView.EmptyView>
+                    <CollectionView.ItemTemplate><DataTemplate x:DataType="models:CarDto">
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,10" Padding="0"><VerticalStackLayout Spacing="0">
+                            <Image Source="{Binding PictureUrl}" HeightRequest="220" Aspect="AspectFill" SemanticProperties.Description="Car picture" />
+                            <VerticalStackLayout Padding="12" Spacing="4">
+                                <Label Text="{Binding Title}" Style="{StaticResource CardTitleLabel}" />
+                                <Label Text="{Binding SpecText}" Style="{StaticResource MutedLabel}" />
+                                <Label Text="{Binding PriceText}" Style="{StaticResource PriceLabel}" />
+                                <Label Text="{Binding DetailText}" Style="{StaticResource CaptionLabel}" />
+                                <Label Text="{Binding OwnerText}" Style="{StaticResource CaptionLabel}" />
+                                <Label Text="{Binding ApprovalText}" TextColor="{Binding ApprovalColor}"
+                                       FontAttributes="Bold" FontSize="13" />
+                                <FlexLayout Wrap="Wrap" Direction="Row">
+                                    <Button Text="Edit + Pictures" Style="{StaticResource SmallButton}" Margin="0,4,6,0" Clicked="OnEditCarClicked" />
+                                    <Button Text="Create Deal For This Car" Style="{StaticResource SmallButton}" Margin="0,4,6,0" Clicked="OnDealForCarClicked" />
+                                    <Button Text="Approve Car" Style="{StaticResource SmallButton}" Margin="0,4,6,0"
+                                            IsVisible="{Binding IsPendingApproval}" Clicked="OnApproveCarClicked" />
+                                    <Button Text="Reject Car" Style="{StaticResource SmallDangerButton}" Margin="0,4,6,0"
+                                            IsVisible="{Binding IsPendingApproval}" Clicked="OnRejectCarClicked" />
+                                    <Button Text="Hide / Show" Style="{StaticResource SmallButton}" Margin="0,4,6,0" Clicked="OnToggleCarClicked" />
+                                </FlexLayout>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout></Border>
+                    </DataTemplate></CollectionView.ItemTemplate>
+                </CollectionView>
+                <CollectionView ItemSizingStrategy="MeasureAllItems" x:Name="DealsList" IsVisible="False">
+                    <CollectionView.EmptyView><Label Text="No deals yet." Style="{StaticResource MutedLabel}" HorizontalOptions="Center" /></CollectionView.EmptyView>
+                    <CollectionView.ItemTemplate><DataTemplate x:DataType="models:DealDto">
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,10" Padding="0"><VerticalStackLayout Spacing="0">
+                            <Image Source="{Binding PictureUrl}" HeightRequest="200" Aspect="AspectFill" SemanticProperties.Description="Deal car picture" />
+                            <VerticalStackLayout Padding="12" Spacing="4">
+                                <Label Text="{Binding CarName}" Style="{StaticResource CardTitleLabel}" />
+                                <Label Text="{Binding ProgressText}" Style="{StaticResource MutedLabel}" />
+                                <ProgressBar Progress="{Binding Progress}" ProgressColor="{Binding ProgressColor}" />
+                                <Label Text="{Binding DeadlineText}" TextColor="{Binding DeadlineColor}" />
+                                <Label Text="{Binding StatusText}" TextColor="{Binding StatusColor}" />
+                                <FlexLayout Wrap="Wrap" Direction="Row">
+                                    <Button Text="Open Deal" Style="{StaticResource SmallButton}" Margin="0,4,6,0" Clicked="OnOpenDealClicked" />
+                                    <Button Text="Close Deal" Style="{StaticResource SmallButton}" Margin="0,4,6,0" Clicked="OnCloseDealClicked" />
+                                    <Button Text="Cancel Deal" Style="{StaticResource SmallDangerButton}" Margin="0,4,6,0" Clicked="OnCancelDealClicked" />
+                                </FlexLayout>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout></Border>
+                    </DataTemplate></CollectionView.ItemTemplate>
+                </CollectionView>
+                <CollectionView ItemSizingStrategy="MeasureAllItems" x:Name="QuotesList" IsVisible="False">
+                    <CollectionView.EmptyView><Label Text="No dealer quotes yet." Style="{StaticResource MutedLabel}" HorizontalOptions="Center" /></CollectionView.EmptyView>
+                    <CollectionView.ItemTemplate><DataTemplate x:DataType="models:QuoteDto">
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,10"><VerticalStackLayout Spacing="4">
+                            <Label Text="{Binding PriceText}" Style="{StaticResource CardTitleLabel}" />
+                            <Label Text="{Binding DetailText}" Style="{StaticResource MutedLabel}" />
+                            <Label Text="{Binding StatusText}" TextColor="{Binding StatusColor}" />
+                            <Button Text="Accept Quote / Lock Price" Style="{StaticResource SmallButton}" HorizontalOptions="Start" Clicked="OnAcceptQuoteClicked" />
+                        </VerticalStackLayout></Border>
+                    </DataTemplate></CollectionView.ItemTemplate>
+                </CollectionView>
+            </Grid>
+        </RefreshView>
+    </Grid>
+</ContentPage>

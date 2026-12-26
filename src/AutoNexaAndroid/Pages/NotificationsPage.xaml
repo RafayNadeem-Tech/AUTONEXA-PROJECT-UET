@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:AutoNexaAndroid.Models"
+             x:Class="AutoNexaAndroid.Pages.NotificationsPage" Title="Alerts">
+    <Grid RowDefinitions="Auto,*">
+        <VerticalStackLayout Grid.Row="0" Padding="16,10,16,4" Spacing="2">
+            <Grid ColumnDefinitions="*,Auto">
+                <Label x:Name="HeaderTitle" Grid.Column="0" Text="Alerts" Style="{StaticResource TitleLabel}" />
+                <Button Grid.Column="1" Text="Mark all read" Style="{StaticResource SmallButton}"
+                        Clicked="OnMarkAllClicked" />
+            </Grid>
+            <Label Text="In-app alerts are active. Phone push needs Firebase setup (not claimed yet)."
+                   Style="{StaticResource CaptionLabel}" />
+            <Label x:Name="StatusLabel" IsVisible="False" />
+            <Button x:Name="RetryButton" Text="Retry" Style="{StaticResource SecondaryButton}"
+                    IsVisible="False" Clicked="OnRetryClicked" />
+            <VerticalStackLayout x:Name="SkeletonLayout" IsVisible="False" Spacing="12">
+                <BoxView AutomationId="autonexa-skeleton" Style="{StaticResource SkeletonBox}" HeightRequest="90" />
+                <BoxView AutomationId="autonexa-skeleton" Style="{StaticResource SkeletonBox}" HeightRequest="90" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+        <RefreshView Grid.Row="1" x:Name="PullRefresh" Refreshing="OnPullRefresh">
+            <CollectionView ItemSizingStrategy="MeasureAllItems" x:Name="NotificationsList" SelectionMode="Single"
+                            SelectionChanged="OnNotificationSelected"
+                            RemainingItemsThreshold="3" RemainingItemsThresholdReached="OnLoadMore">
+                <CollectionView.EmptyView>
+                    <Border Style="{StaticResource EmptyStateBorder}"><VerticalStackLayout Padding="8" Spacing="12" VerticalOptions="Center">
+                        <Label Text="No alerts yet." Style="{StaticResource SubheadingLabel}"
+                               HorizontalOptions="Center" />
+                        <Label Text="Deadline, price-lock, payment and refund alerts will appear here."
+                               Style="{StaticResource MutedLabel}" HorizontalOptions="Center" />
+                    </VerticalStackLayout></Border>
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:NotificationDto">
+                        <Border AutomationId="autonexa-card" Style="{StaticResource Card}" Margin="16,0,16,10" Padding="14">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                <Label Grid.Column="0" Text="{Binding IconText}"
+                                       TextColor="{Binding TypeColor}" FontAttributes="Bold"
+                                       FontSize="12" VerticalOptions="Start" />
+                                <VerticalStackLayout Grid.Column="1" Spacing="3">
+                                    <Label Text="{Binding GroupText}" Style="{StaticResource CaptionLabel}" />
+                                    <Label Text="{Binding Message}" />
+                                    <Label Text="{Binding DateText}" Style="{StaticResource CaptionLabel}" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

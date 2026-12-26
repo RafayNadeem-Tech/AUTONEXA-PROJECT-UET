@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="AutoNexaAndroid.Pages.AdminPage" Title="Admin">
+    <RefreshView x:Name="PullRefresh" Refreshing="OnPullRefresh">
+        <ScrollView>
+            <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="6">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Image Grid.Column="0" Source="{AppThemeBinding Light=logo_symbol_light.png, Dark=logo_symbol_dark2.png}" HeightRequest="64" WidthRequest="64" Aspect="AspectFit"
+                           SemanticProperties.Description="AutoNexa logo" />
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                        <Label Text="Admin Dashboard" Style="{StaticResource TitleLabel}" />
+                        <Label Text="Only Admin. Open one section at a time." Style="{StaticResource MutedLabel}" />
+                    </VerticalStackLayout>
+                </Grid>
+                <ActivityIndicator x:Name="LoadingIndicator" IsRunning="False" IsVisible="False" />
+                <Label x:Name="StatusLabel" IsVisible="False" />
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+                    <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource StatCard}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Users" Style="{StaticResource CaptionLabel}" />
+                            <Label x:Name="UsersStatLabel" Text="-" Style="{StaticResource StatNumberLabel}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource StatCard}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Live Deals" Style="{StaticResource CaptionLabel}" />
+                            <Label x:Name="DealsStatLabel" Text="-" Style="{StaticResource StatNumberLabel}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource StatCard}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Bookings" Style="{StaticResource CaptionLabel}" />
+                            <Label x:Name="BookingsStatLabel" Text="-" Style="{StaticResource StatNumberLabel}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource StatCard}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Payments Pending" Style="{StaticResource CaptionLabel}" />
+                            <Label x:Name="PendingStatLabel" Text="-" Style="{StaticResource StatNumberLabel}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+                <Border Style="{StaticResource PricePanel}" Margin="0">
+                    <VerticalStackLayout Spacing="4">
+                        <Label x:Name="StatsLabel" Text="Loading..." />
+                        <Label x:Name="QueueLabel" Style="{StaticResource WarningLabel}" />
+                        <Label x:Name="SmtpLabel" Style="{StaticResource CaptionLabel}" />
+                        <Button Text="Send Test Email To Me" Style="{StaticResource SmallButton}" Clicked="OnTestEmailClicked" />
+                    </VerticalStackLayout>
+                </Border>
+                <VerticalStackLayout Spacing="0">
+                        <Border Style="{StaticResource MenuRowCard}"><Button Text="Money: Proofs, Refunds, Payments  &gt;" Style="{StaticResource HubRowButton}" Clicked="OnMoneyClicked" /></Border>
+                        <Border Style="{StaticResource MenuRowCard}"><Button Text="Cars &amp; Deals  &gt;" Style="{StaticResource HubRowButton}" Clicked="OnCarsDealsClicked" /></Border>
+                        <Border Style="{StaticResource MenuRowCard}"><Button Text="Users &amp; Identity  &gt;" Style="{StaticResource HubRowButton}" Clicked="OnUsersClicked" /></Border>
+                        <Border Style="{StaticResource MenuRowCard}"><Button Text="Support &amp; Dealer Applications  &gt;" Style="{StaticResource HubRowButton}" Clicked="OnSupportClicked" /></Border>
+                        <Border Style="{StaticResource MenuRowCard}"><Button Text="Bookings, Inspection, Audit  &gt;" Style="{StaticResource HubRowButton}" Clicked="OnMoreClicked" /></Border>
+                </VerticalStackLayout>
+                <Label Text="Money rule: verify proof first. Receipt only after verification. Refund: Requested, Approved, Paid."
+                       Style="{StaticResource CaptionLabel}" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>

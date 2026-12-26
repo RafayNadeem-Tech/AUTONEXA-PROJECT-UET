@@ -1,0 +1,19 @@
+# Build output
+bin/
+obj/
+*.user
+# MySQL data lives on the server, never in this folder. Uploads and
+# any local database dump are real user data, never commit.
+*.db
+*.sql.dump
+uploads/
+# Secrets and signing (never commit)
+*.keystore
+*.jks
+.env
+appsettings.Production.json
+# Local tools
+.vs/
+.autonexa-pepper
+*.db-journal
+test-results/

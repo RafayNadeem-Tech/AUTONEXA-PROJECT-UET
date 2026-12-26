@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="AutoNexaAndroid.Pages.DealerApplyPage" Title="Become a Dealer">
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="4">
+            <Label Text="Become a dealer" Style="{StaticResource TitleLabel}" />
+            <Label x:Name="AppStatusLabel" Style="{StaticResource MutedLabel}" />
+            <Label Text="Admin views your documents before approval. Rejection removes Dealer role."
+                   Style="{StaticResource WarningLabel}" />
+            <Label Text="Shop / dealership name" Style="{StaticResource FieldLabel}" />
+            <Border Style="{StaticResource InputBorder}"><Entry x:Name="ShopEntry" Placeholder="Dealership name" /></Border>
+            <Label Text="Address" Style="{StaticResource FieldLabel}" />
+            <Border Style="{StaticResource InputBorder}"><Entry x:Name="AddressEntry" Placeholder="Showroom address" /></Border>
+            <Label Text="City" Style="{StaticResource FieldLabel}" />
+            <Border Style="{StaticResource InputBorder}"><Entry x:Name="CityEntry" Placeholder="City" /></Border>
+            <Label Text="Document note (NTN etc.)" Style="{StaticResource FieldLabel}" />
+            <Border Style="{StaticResource InputBorder}"><Entry x:Name="DocNoteEntry" Placeholder="NTN / document note" /></Border>
+            <Label x:Name="StatusLabel" IsVisible="False" />
+            <Button Text="Submit Application" Clicked="OnSubmitClicked" />
+            <Button Text="Upload Dealer Document" Style="{StaticResource SecondaryButton}"
+                    Clicked="OnUploadDocClicked" />
+            <Label Text="Upload NTN, shop proof or ID document (JPG, PNG, WebP or PDF, max 5 MB)."
+                   Style="{StaticResource CaptionLabel}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

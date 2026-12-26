@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="AutoNexaAndroid.Pages.TermsPage" Title="Terms and Privacy">
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="4">
+            <Label Text="Terms, privacy and refunds" Style="{StaticResource TitleLabel}" />
+            <Label Text="Version 4.0 - 20 Dec 2026. Support: use in-app Support tickets. Legal review is required before public launch."
+                   Style="{StaticResource CaptionLabel}" />
+            <Label Text="Token and refunds" Style="{StaticResource HeadingLabel}" />
+            <Label Text="1. Joining reserves a seat only. Token status TokenPending means no money is marked paid.&#10;2. Token becomes Held only after Admin views and verifies your payment proof. Receipt is issued then.&#10;3. Held token (PKR 25,000 to 50,000) is refundable if you cancel before price lock, or Admin cancels/expires the deal.&#10;4. Refund flow: Requested, Admin Approved, Paid to your bank account. Track it in Bookings and Alerts.&#10;5. After pay order or allocation, cancellation needs Admin approval and dealer terms apply.&#10;6. Car price is paid to the dealer/manufacturer by pay order, never to a personal account." />
+            <Label Text="Group price" Style="{StaticResource HeadingLabel}" />
+            <Label Text="Group price is locked only when Admin accepts a dealer quote in the app. Same locked price for everyone in that group. Registration, insurance, accessories and other extras are separate unless the written quote says included. Catalogue market price must show source and date; if it says not verified, ask Admin before joining." />
+            <Label Text="Identity and dealers" Style="{StaticResource HeadingLabel}" />
+            <Label Text="CNIC format is checked and Admin reviews it manually. This is not a NADRA check until a real NADRA service is connected. Dealers are approved only after Admin reviews documents. Dealer sees group count first; your phone/CNIC are not shared for quoting." />
+            <Label Text="Privacy" Style="{StaticResource HeadingLabel}" />
+            <Label Text="Password is stored as a strong hash. OTP and CNIC hashes use a server secret. CNIC is shown masked; Admin sees masked CNIC only. Payment proofs and dealer documents are stored on the AutoNexa server and opened only by owner/Admin. Data is used to run deals, payments, delivery and support." />
+            <Label Text="Account deletion" Style="{StaticResource HeadingLabel}" />
+            <Label Text="Profile, Security, Delete Account. Confirm with password and emailed OTP. Active booking, held token or refund must finish first so money is not lost. Financial records that must be kept are anonymised." />
+            <Label Text="Safety" Style="{StaticResource HeadingLabel}" />
+            <Label Text="One person, one account. Never share password or OTP. AutoNexa staff will never ask for them. Phone push, payment gateway, SMS and NADRA are not live until Admin announces them with proof in the app." />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

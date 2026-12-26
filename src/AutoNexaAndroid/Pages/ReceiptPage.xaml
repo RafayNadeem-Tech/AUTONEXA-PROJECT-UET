@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:AutoNexaAndroid.Models"
+             x:Class="AutoNexaAndroid.Pages.ReceiptPage" Title="Receipt">
+    <RefreshView x:Name="PullRefresh" Refreshing="OnPullRefresh">
+        <ScrollView>
+            <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="4">
+                <Image Source="{AppThemeBinding Light=logo_light.png, Dark=logo_dark.png}" HeightRequest="111" WidthRequest="170" Aspect="AspectFit"
+                       HorizontalOptions="Start" SemanticProperties.Description="AutoNexa logo" />
+                <Label Text="AutoNexa receipt" Style="{StaticResource TitleLabel}" />
+                <Label Text="Issued only after Admin verifies payment proof."
+                       Style="{StaticResource SuccessLabel}" />
+                <ActivityIndicator x:Name="LoadingIndicator" IsRunning="False" IsVisible="False" />
+                <Label x:Name="StatusLabel" IsVisible="False" />
+                <Border Style="{StaticResource HeroPanel}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label x:Name="ReceiptNumberLabel" Style="{StaticResource PriceLabel}" />
+                        <Label x:Name="CarLabel" Style="{StaticResource SubheadingLabel}" />
+                        <Label x:Name="AmountLabel" Style="{StaticResource PriceLargeLabel}" />
+                        <Label x:Name="IssuedToLabel" />
+                        <Label x:Name="DateLabel" Style="{StaticResource MutedLabel}" />
+                        <Label x:Name="BookingStatusLabel" />
+                    </VerticalStackLayout>
+                </Border>
+                <Button x:Name="ShareButton" Text="Share Receipt" Clicked="OnShareClicked" />
+                <Label Text="All payments for this booking" Style="{StaticResource HeadingLabel}" />
+                <CollectionView ItemSizingStrategy="MeasureAllItems" x:Name="PaymentsList" HeightRequest="0">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:PaymentDto">
+                            <Border Style="{StaticResource GroupedPanel}">
+                                <VerticalStackLayout Spacing="2">
+                                    <Label Text="{Binding DetailText}" />
+                                    <Label Text="{Binding FriendlyStatus}" TextColor="{Binding StatusColor}"
+                                           FontSize="12" FontAttributes="Bold" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>

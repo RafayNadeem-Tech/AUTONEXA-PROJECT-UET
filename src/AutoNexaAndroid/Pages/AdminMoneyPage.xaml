@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:AutoNexaAndroid.Models"
+             x:Class="AutoNexaAndroid.Pages.AdminMoneyPage" Title="Money">
+    <Grid RowDefinitions="Auto,*" Padding="{StaticResource PagePadding}" RowSpacing="8">
+        <VerticalStackLayout Spacing="6">
+            <Label Text="Money" Style="{StaticResource TitleLabel}" />
+            <Label Text="View proof first. Receipt only after verification. Refund: Requested, Approved, Paid." Style="{StaticResource CaptionLabel}" />
+            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="6">
+                <Button x:Name="ProofsChip" Text="Proofs" Style="{StaticResource ChipSelectedButton}" Clicked="OnProofsClicked" />
+                <Button Grid.Column="1" x:Name="RefundsChip" Text="Refunds" Style="{StaticResource ChipButton}" Clicked="OnRefundsClicked" />
+                <Button Grid.Column="2" x:Name="PaymentsChip" Text="Payments" Style="{StaticResource ChipButton}" Clicked="OnPaymentsClicked" />
+                <Button Grid.Column="3" x:Name="CancelsChip" Text="Cancels" Style="{StaticResource ChipButton}" Clicked="OnCancelsClicked" />
+            </Grid>
+            <ActivityIndicator x:Name="LoadingIndicator" IsRunning="False" IsVisible="False" />
+            <Label x:Name="StatusLabel" IsVisible="False" />
+        </VerticalStackLayout>
+        <RefreshView Grid.Row="1" x:Name="PullRefresh" Refreshing="OnPullRefresh">
+            <Grid>
+                <CollectionView ItemSizingStrategy="MeasureAllItems" x:Name="ProofsList">
+                    <CollectionView.EmptyView><Label Text="No payment proofs." Style="{StaticResource MutedLabel}" HorizontalOptions="Center" /></CollectionView.EmptyView>
+                    <CollectionView.ItemTemplate><DataTemplate x:DataType="models:PaymentProofDto">
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,10"><VerticalStackLayout Spacing="4">
+                            <Label Text="{Binding DetailText}" Style="{StaticResource CardTitleLabel}" />
+                            <Label Text="{Binding StatusText}" TextColor="{Binding StatusColor}" />
+                            <FlexLayout Wrap="Wrap" Direction="Row">
+                                <Button Text="View Proof" Style="{StaticResource SmallButton}" Margin="0,4,6,0" Clicked="OnViewProofClicked" />
+                                <Button Text="Verify" Style="{StaticResource SmallButton}" Margin="0,4,6,0" Clicked="OnVerifyProofClicked" />
+                                <Button Text="Reject" Style="{StaticResource SmallDangerButton}" Margin="0,4,6,0" Clicked="OnRejectProofClicked" />
+                            </FlexLayout>
+                        </VerticalStackLayout></Border>
+                    </DataTemplate></CollectionView.ItemTemplate>
+                </CollectionView>
+                <CollectionView ItemSizingStrategy="MeasureAllItems" x:Name="RefundsList" IsVisible="False">
+                    <CollectionView.EmptyView><Label Text="No refund requests." Style="{StaticResource MutedLabel}" HorizontalOptions="Center" /></CollectionView.EmptyView>
+                    <CollectionView.ItemTemplate><DataTemplate x:DataType="models:RefundDto">
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,10"><VerticalStackLayout Spacing="4">
+                            <Label Text="{Binding DetailText}" Style="{StaticResource CardTitleLabel}" />
+                            <Label Text="{Binding StatusText}" TextColor="{Binding StatusColor}" />
+                            <FlexLayout Wrap="Wrap" Direction="Row">
+                                <Button Text="Bank Account" Style="{StaticResource SmallButton}" Margin="0,4,6,0" Clicked="OnRefundAccountClicked" />
+                                <Button Text="Approve" Style="{StaticResource SmallButton}" Margin="0,4,6,0" Clicked="OnApproveRefundClicked" />
+                                <Button Text="Mark Paid" Style="{StaticResource SmallButton}" Margin="0,4,6,0" Clicked="OnPaidRefundClicked" />
+                                <Button Text="Reject" Style="{StaticResource SmallDangerButton}" Margin="0,4,6,0" Clicked="OnRejectRefundClicked" />
+                            </FlexLayout>
+                        </VerticalStackLayout></Border>
+                    </DataTemplate></CollectionView.ItemTemplate>
+                </CollectionView>
+                <CollectionView ItemSizingStrategy="MeasureFirstItem" x:Name="PaymentsList" IsVisible="False">
+                    <CollectionView.EmptyView><Label Text="No pending payments." Style="{StaticResource MutedLabel}" HorizontalOptions="Center" /></CollectionView.EmptyView>
+                    <CollectionView.ItemTemplate><DataTemplate x:DataType="models:PaymentDto">
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,10"><VerticalStackLayout Spacing="4">
+                            <Label Text="{Binding DetailText}" Style="{StaticResource CardTitleLabel}" />
+                            <Label Text="Pending verification - not completed money." TextColor="{Binding StatusColor}" />
+                        </VerticalStackLayout></Border>
+                    </DataTemplate></CollectionView.ItemTemplate>
+                </CollectionView>
+                <CollectionView ItemSizingStrategy="MeasureAllItems" x:Name="CancelsList" IsVisible="False">
+                    <CollectionView.EmptyView><Label Text="No cancellation requests." Style="{StaticResource MutedLabel}" HorizontalOptions="Center" /></CollectionView.EmptyView>
+                    <CollectionView.ItemTemplate><DataTemplate x:DataType="models:CancellationDto">
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,10"><VerticalStackLayout Spacing="4">
+                            <Label Text="{Binding DetailText}" Style="{StaticResource CardTitleLabel}" />
+                            <Label Text="{Binding StatusText}" TextColor="{Binding StatusColor}" />
+                            <FlexLayout Wrap="Wrap" Direction="Row">
+                                <Button Text="Approve Cancel" Style="{StaticResource SmallButton}" Margin="0,4,6,0" Clicked="OnApproveCancelClicked" />
+                                <Button Text="Reject" Style="{StaticResource SmallDangerButton}" Margin="0,4,6,0" Clicked="OnRejectCancelClicked" />
+                            </FlexLayout>
+                        </VerticalStackLayout></Border>
+                    </DataTemplate></CollectionView.ItemTemplate>
+                </CollectionView>
+            </Grid>
+        </RefreshView>
+    </Grid>
+</ContentPage>

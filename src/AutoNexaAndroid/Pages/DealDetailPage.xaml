@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:AutoNexaAndroid.Models"
+             x:Class="AutoNexaAndroid.Pages.DealDetailPage" Title="Group Deal">
+    <Grid RowDefinitions="*,Auto">
+        <RefreshView Grid.Row="0" x:Name="PullRefresh" Refreshing="OnPullRefresh">
+            <ScrollView>
+                <VerticalStackLayout Spacing="4" Padding="0,0,0,24">
+                    <Grid>
+                        <CarouselView x:Name="Gallery" HeightRequest="260" Loop="False"
+                                      IndicatorView="GalleryDots" CurrentItemChanged="OnGalleryChanged">
+                            <CarouselView.ItemTemplate>
+                                <DataTemplate x:DataType="models:CarImageDto">
+                                    <Image Source="{Binding PictureUrl}" Aspect="AspectFill"
+                                           SemanticProperties.Description="Car picture" />
+                                </DataTemplate>
+                            </CarouselView.ItemTemplate>
+                        </CarouselView>
+                        <Label x:Name="GalleryCounter" BackgroundColor="#990D0E12" TextColor="#FFFFFF"
+                               Padding="10,5" FontSize="12" HorizontalOptions="End"
+                               VerticalOptions="End" Margin="12" />
+                        <Label x:Name="StatusBadge" FontAttributes="Bold" FontSize="13"
+                               BackgroundColor="#990D0E12" Padding="10,5"
+                               HorizontalOptions="Start" VerticalOptions="Start" Margin="12" />
+                    </Grid>
+                    <IndicatorView x:Name="GalleryDots" HorizontalOptions="Center" Margin="0,6" IndicatorColor="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" SelectedIndicatorColor="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
+                    <VerticalStackLayout Padding="16,4,16,0" Spacing="4">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label x:Name="TitleLabel" Grid.Column="0" Style="{StaticResource TitleLabel}" />
+                            <Button x:Name="HeartButton" Grid.Column="1" Text="&#9825;" FontSize="22"
+                                    Style="{StaticResource GhostButton}" WidthRequest="52" HeightRequest="52" Padding="0" Margin="0" Clicked="OnHeartClicked" />
+                        </Grid>
+                        <Label x:Name="SpecLabel" Style="{StaticResource MutedLabel}" />
+                        <Border Style="{StaticResource HeroPanel}" Margin="0,10,0,8">
+                            <VerticalStackLayout Spacing="5">
+                                <Label Text="Group progress" Style="{StaticResource SubheadingLabel}" />
+                                <ProgressBar x:Name="GroupProgress" />
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label x:Name="ProgressLabel" Grid.Column="0" Style="{StaticResource MutedLabel}" />
+                                    <Label x:Name="DeadlineLabel" Grid.Column="1" FontAttributes="Bold" />
+                                </Grid>
+                                <Label x:Name="DealerLabel" Style="{StaticResource CaptionLabel}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Style="{StaticResource PricePanel}">
+                            <VerticalStackLayout Spacing="2">
+                                <Label x:Name="PriceLabel" Style="{StaticResource MarketPriceLabel}" />
+                                <Label x:Name="GroupPriceLabel" Style="{StaticResource PriceLargeLabel}" MaxLines="1" LineBreakMode="NoWrap" />
+                                <Label x:Name="SavingLabel" FontAttributes="Bold" FontSize="14" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Label x:Name="PriceSheetLabel" Style="{StaticResource MutedLabel}" />
+                        <ActivityIndicator x:Name="LoadingIndicator" IsRunning="False" IsVisible="False" />
+                        <Label x:Name="StatusLabel" IsVisible="False" />
+                        <Label x:Name="JoinInfoLabel" Style="{StaticResource MutedLabel}" />
+                        <Label Text="How it works" Style="{StaticResource HeadingLabel}" />
+                        <Border Style="{StaticResource GroupedPanel}" Margin="0">
+                            <Label Text="1. Join group and reserve seat (TokenPending).&#10;2. Upload token proof; Admin verifies, token Held.&#10;3. Dealers quote; Admin locks one price for everyone.&#10;4. Pay order to dealer, then delivery stages in Bookings." />
+                        </Border>
+                        <Label Text="Trust" Style="{StaticResource HeadingLabel}" />
+                        <Label x:Name="TrustLabel" Style="{StaticResource MutedLabel}"
+                               Text="Verified dealer only after Admin document review. Locked price in writing. Refundable held token. Support ticket record. Dealer sees count first, not your CNIC/phone." />
+                        <Label Text="EMI estimate" Style="{StaticResource HeadingLabel}" />
+                        <Label x:Name="EmiLabel" Style="{StaticResource PriceLabel}" />
+                        <Label Text="Down payment" Style="{StaticResource FieldLabel}" />
+                        <Slider x:Name="DownSlider" Minimum="0" Maximum="90" Value="30" ValueChanged="OnEmiChanged" />
+                        <Label Text="Tenure (months)" Style="{StaticResource FieldLabel}" />
+                        <Slider x:Name="MonthsSlider" Minimum="12" Maximum="84" Value="60" ValueChanged="OnEmiChanged" />
+                        <Label Text="Markup % per year" Style="{StaticResource FieldLabel}" />
+                        <Slider x:Name="MarkupSlider" Minimum="0" Maximum="40" Value="18" ValueChanged="OnEmiChanged" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                            <Button Grid.Column="0" Text="Share Group" Style="{StaticResource SecondaryButton}"
+                                    Clicked="OnShareClicked" />
+                            <Button Grid.Column="1" Text="Terms" Style="{StaticResource SecondaryButton}"
+                                    Clicked="OnTermsClicked" />
+                        </Grid>
+                        <Label Text="Dealer quotes" Style="{StaticResource HeadingLabel}" />
+                        <Label x:Name="QuotesInfoLabel" Style="{StaticResource MutedLabel}" />
+                    </VerticalStackLayout>
+                    <CollectionView ItemSizingStrategy="MeasureAllItems" x:Name="QuotesList" HeightRequest="0" Margin="16,0">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:QuoteDto">
+                                <Border Style="{StaticResource Card}" Padding="12">
+                                    <VerticalStackLayout Spacing="3">
+                                        <Label Text="{Binding PriceText}" Style="{StaticResource PriceLabel}" />
+                                        <Label Text="{Binding DetailText}" Style="{StaticResource CaptionLabel}" />
+                                        <Label Text="{Binding StatusText}" TextColor="{Binding StatusColor}" FontSize="12" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+        <Border Grid.Row="1" x:Name="StickyBar" Style="{StaticResource StickyBar}">
+            <VerticalStackLayout Spacing="6">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Grid.Column="0" x:Name="StickyPriceLabel" Style="{StaticResource PriceLabel}" MaxLines="1" LineBreakMode="NoWrap" />
+                    <Label Grid.Column="1" x:Name="StickySavingLabel" FontSize="12" FontAttributes="Bold" VerticalOptions="Center" />
+                </Grid>
+                <Button x:Name="JoinButton" Text="Join Group" Margin="0" Clicked="OnJoinClicked" />
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:AutoNexaAndroid.Models"
+             x:Class="AutoNexaAndroid.Pages.MyBookingsPage" Title="Bookings">
+    <Grid RowDefinitions="Auto,*">
+        <VerticalStackLayout Grid.Row="0" Padding="16,10,16,4" Spacing="2">
+            <Label x:Name="HeaderTitle" Text="My Bookings" Style="{StaticResource TitleLabel}" />
+            <Label x:Name="RefundsLabel" Style="{StaticResource CaptionLabel}" />
+            <Label x:Name="StatusLabel" IsVisible="False" />
+            <Button x:Name="RetryButton" Text="Retry" Style="{StaticResource SecondaryButton}"
+                    IsVisible="False" Clicked="OnRetryClicked" />
+            <VerticalStackLayout x:Name="SkeletonLayout" IsVisible="False" Spacing="12">
+                <BoxView AutomationId="autonexa-skeleton" Style="{StaticResource SkeletonBox}" HeightRequest="180" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+        <RefreshView Grid.Row="1" x:Name="PullRefresh" Refreshing="OnPullRefresh">
+            <CollectionView ItemSizingStrategy="MeasureAllItems" x:Name="BookingsList" RemainingItemsThreshold="3"
+                            RemainingItemsThresholdReached="OnLoadMore">
+                <CollectionView.EmptyView>
+                    <Border Style="{StaticResource EmptyStateBorder}"><VerticalStackLayout Padding="8" Spacing="12" VerticalOptions="Center">
+                        <Image Source="car_placeholder.png" HeightRequest="140" Aspect="AspectFill" />
+                        <Label Text="No bookings yet. Join a group deal to start."
+                               Style="{StaticResource SubheadingLabel}" HorizontalOptions="Center" />
+                        <Button Text="See Deals" Style="{StaticResource SecondaryButton}"
+                                Clicked="OnSeeDealsClicked" />
+                    </VerticalStackLayout></Border>
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:BookingDto">
+                        <Border AutomationId="autonexa-card" Style="{StaticResource Card}" Margin="16,0,16,14">
+                            <VerticalStackLayout Spacing="6">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                    <Label Grid.Column="0" Text="{Binding CarName}" Style="{StaticResource CardTitleLabel}" MaxLines="2" />
+                                    <Border Grid.Column="1" Style="{StaticResource WarningPill}" VerticalOptions="Start">
+                                        <Label Text="{Binding Status}" Style="{StaticResource WarningBadgeLabel}" />
+                                    </Border>
+                                </Grid>
+                                <Label Text="{Binding StatusText}" Style="{StaticResource CaptionLabel}" />
+                                <Label Text="{Binding TokenText}" TextColor="{Binding TokenColor}"
+                                       FontAttributes="Bold" FontSize="13" />
+                                <Label Text="{Binding NextStepText}" Style="{StaticResource SuccessLabel}" />
+                                <ProgressBar Progress="{Binding StageProgress}" />
+                                <Label Text="{Binding DeliveryText}" Style="{StaticResource CaptionLabel}" />
+                                <Button Text="Upload Proof" Clicked="OnUploadProofClicked" />
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                    <Button Grid.Column="0" Text="More" Style="{StaticResource SecondaryButton}"
+                                            Clicked="OnMoreClicked" />
+                                    <Button Grid.Column="1" Text="Cancel" Style="{StaticResource SmallDangerButton}"
+                                            Clicked="OnCancelClicked" />
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

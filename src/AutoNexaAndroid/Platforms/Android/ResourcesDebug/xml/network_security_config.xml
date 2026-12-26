@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DEBUG ONLY config (swapped in by AutoNexaAndroid.csproj for Debug
+     builds; Release builds use Resources/xml/... with cleartext off).
+     Cleartext http is allowed so the phone can reach the laptop
+     backend on the same Wi-Fi (http://192.168.x.x:5080) or by USB
+     (http://localhost:5080 after adb reverse). Android cannot limit
+     cleartext to private IP ranges in this file, so the app itself
+     only accepts private LAN IPs/localhost in the server setting
+     (ApiSettings.IsAllowedLocalHost). MySQL port 3306 is never used
+     by the phone. Do not ship a Debug build as the public app. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

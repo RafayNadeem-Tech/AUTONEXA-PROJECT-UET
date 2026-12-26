@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="AutoNexaAndroid.Pages.CancelBookingPage" Title="Cancel Booking">
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="4">
+            <Label Text="Cancel booking" Style="{StaticResource TitleLabel}" />
+            <Label x:Name="InfoLabel" Style="{StaticResource MutedLabel}" />
+            <Label x:Name="RefundLabel" Style="{StaticResource WarningLabel}" />
+            <VerticalStackLayout x:Name="BankLayout" Spacing="4">
+                <Label Text="Refund bank name" Style="{StaticResource FieldLabel}" />
+                <Border Style="{StaticResource InputBorder}"><Entry x:Name="BankEntry" Placeholder="Bank name" /></Border>
+                <Label Text="Account title" Style="{StaticResource FieldLabel}" />
+                <Border Style="{StaticResource InputBorder}"><Entry x:Name="TitleEntry" Placeholder="Account title" /></Border>
+                <Label Text="Account number / IBAN" Style="{StaticResource FieldLabel}" />
+                <Border Style="{StaticResource InputBorder}"><Entry x:Name="AccountEntry" Placeholder="Account number or IBAN" Keyboard="Text" /></Border>
+            </VerticalStackLayout>
+            <ActivityIndicator x:Name="LoadingIndicator" IsRunning="False" IsVisible="False" />
+            <Label x:Name="StatusLabel" IsVisible="False" />
+            <Button x:Name="CancelButton" Text="Cancel Booking" Style="{StaticResource DangerButton}"
+                    Clicked="OnCancelClicked" />
+            <Button Text="Keep Booking" Style="{StaticResource SecondaryButton}" Clicked="OnKeepClicked" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

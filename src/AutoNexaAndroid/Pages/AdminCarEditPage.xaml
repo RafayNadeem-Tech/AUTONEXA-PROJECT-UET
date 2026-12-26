@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:AutoNexaAndroid.Models"
+             x:Class="AutoNexaAndroid.Pages.AdminCarEditPage" Title="Add / Edit Car">
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="8">
+            <Label x:Name="HeadingLabel" Text="Add Car" Style="{StaticResource TitleLabel}" />
+            <Label x:Name="SubtitleLabel" Text="Admin adds real car details and real pictures. Price source/date must be honest." Style="{StaticResource CaptionLabel}" />
+            <ActivityIndicator x:Name="LoadingIndicator" IsRunning="False" IsVisible="False" />
+            <Label x:Name="StatusLabel" IsVisible="False" />
+            <Label Text="Make" Style="{StaticResource FieldLabel}" /><Border Style="{StaticResource InputBorder}"><Entry x:Name="MakeEntry" Placeholder="Toyota" /></Border>
+            <Label Text="Model" Style="{StaticResource FieldLabel}" /><Border Style="{StaticResource InputBorder}"><Entry x:Name="ModelEntry" Placeholder="Corolla" /></Border>
+            <Label Text="Variant" Style="{StaticResource FieldLabel}" /><Border Style="{StaticResource InputBorder}"><Entry x:Name="VariantEntry" Placeholder="Altis Grande" /></Border>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                <VerticalStackLayout><Label Text="Year" Style="{StaticResource FieldLabel}" /><Border Style="{StaticResource InputBorder}"><Entry x:Name="YearEntry" Keyboard="Numeric" Placeholder="2026" /></Border></VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="1"><Label Text="Market price PKR" Style="{StaticResource FieldLabel}" /><Border Style="{StaticResource InputBorder}"><Entry x:Name="PriceEntry" Keyboard="Numeric" Placeholder="8500000" /></Border></VerticalStackLayout>
+            </Grid>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                <VerticalStackLayout><Label Text="Colour" Style="{StaticResource FieldLabel}" /><Border Style="{StaticResource InputBorder}"><Entry x:Name="ColourEntry" Placeholder="White" /></Border></VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="1"><Label Text="City" Style="{StaticResource FieldLabel}" /><Border Style="{StaticResource InputBorder}"><Entry x:Name="CityEntry" Placeholder="Lahore" /></Border></VerticalStackLayout>
+            </Grid>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                <VerticalStackLayout><Label Text="New / Used" Style="{StaticResource FieldLabel}" /><Border Style="{StaticResource InputBorder}"><Picker x:Name="TypePicker"><Picker.Items><x:String>New</x:String><x:String>Used</x:String></Picker.Items></Picker></Border></VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="1"><Label Text="Transmission" Style="{StaticResource FieldLabel}" /><Border Style="{StaticResource InputBorder}"><Picker x:Name="TransmissionPicker"><Picker.Items><x:String>Automatic</x:String><x:String>Manual</x:String></Picker.Items></Picker></Border></VerticalStackLayout>
+            </Grid>
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                <VerticalStackLayout><Label Text="Engine cc" Style="{StaticResource FieldLabel}" /><Border Style="{StaticResource InputBorder}"><Entry x:Name="CcEntry" Keyboard="Numeric" Placeholder="1800" /></Border></VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="1"><Label Text="Fuel" Style="{StaticResource FieldLabel}" /><Border Style="{StaticResource InputBorder}"><Picker x:Name="FuelPicker"><Picker.Items><x:String>Petrol</x:String><x:String>Diesel</x:String><x:String>Hybrid</x:String><x:String>Electric</x:String></Picker.Items></Picker></Border></VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="2"><Label Text="Seats" Style="{StaticResource FieldLabel}" /><Border Style="{StaticResource InputBorder}"><Entry x:Name="SeatsEntry" Keyboard="Numeric" Placeholder="5" /></Border></VerticalStackLayout>
+            </Grid>
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                <VerticalStackLayout><Label Text="Group discount %" Style="{StaticResource FieldLabel}" /><Border Style="{StaticResource InputBorder}"><Entry x:Name="DiscountEntry" Keyboard="Numeric" Placeholder="5" /></Border></VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="1"><Label Text="Delivery days" Style="{StaticResource FieldLabel}" /><Border Style="{StaticResource InputBorder}"><Entry x:Name="DeliveryEntry" Keyboard="Numeric" Placeholder="60" /></Border></VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="2"><Label Text="Mileage km" Style="{StaticResource FieldLabel}" /><Border Style="{StaticResource InputBorder}"><Entry x:Name="MileageEntry" Keyboard="Numeric" Placeholder="0" /></Border></VerticalStackLayout>
+            </Grid>
+            <Label Text="Condition" Style="{StaticResource FieldLabel}" /><Border Style="{StaticResource InputBorder}"><Entry x:Name="ConditionEntry" Placeholder="New / Used - good" /></Border>
+            <Label Text="Price source" Style="{StaticResource FieldLabel}" /><Border Style="{StaticResource InputBorder}"><Entry x:Name="PriceSourceEntry" Placeholder="Dealer quote / market listing name" /></Border>
+            <Label Text="Price date" Style="{StaticResource FieldLabel}" /><Border Style="{StaticResource InputBorder}"><DatePicker x:Name="PriceDatePicker" /></Border>
+            <Label Text="Features" Style="{StaticResource FieldLabel}" /><Border Style="{StaticResource InputBorder}"><Editor x:Name="FeaturesEditor" Placeholder="Sunroof, cruise control, rear camera" AutoSize="TextChanges" /></Border>
+            <Label Text="Condition notes" Style="{StaticResource FieldLabel}" /><Border Style="{StaticResource InputBorder}"><Editor x:Name="ConditionNotesEditor" Placeholder="Honest notes for buyer" AutoSize="TextChanges" /></Border>
+            <Button x:Name="SaveButton" Text="Save Car" Clicked="OnSaveClicked" />
+            <Border x:Name="PicturesPanel" Style="{StaticResource EmptyStateBorder}" Margin="0" IsVisible="False">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Car Pictures" Style="{StaticResource HeadingLabel}" />
+                    <Label Text="Upload JPG/PNG/WebP, max 5 MB each, max 10 pictures. First/main picture shows on cards." Style="{StaticResource CaptionLabel}" />
+                    <Button Text="Upload Pictures" Style="{StaticResource SecondaryButton}" Clicked="OnUploadPicturesClicked" />
+                    <CollectionView ItemSizingStrategy="MeasureFirstItem" x:Name="PicturesList" HeightRequest="320">
+                        <CollectionView.EmptyView><Label Text="No pictures yet. Placeholder will show." Style="{StaticResource MutedLabel}" /></CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate><DataTemplate x:DataType="models:CarImageDto">
+                            <Border Style="{StaticResource Card}" Margin="0,0,0,10" Padding="0"><VerticalStackLayout>
+                                <Image Source="{Binding PictureUrl}" HeightRequest="220" Aspect="AspectFill" SemanticProperties.Description="Car picture" />
+                                <VerticalStackLayout Padding="10" Spacing="4">
+                                    <Label Text="{Binding CounterText}" Style="{StaticResource CaptionLabel}" />
+                                    <FlexLayout Wrap="Wrap" Direction="Row">
+                                        <Button Text="Make Main" Style="{StaticResource SmallButton}" Margin="0,4,6,0" Clicked="OnMakeMainClicked" />
+                                        <Button Text="Delete Picture" Style="{StaticResource SmallDangerButton}" Margin="0,4,6,0" Clicked="OnDeletePictureClicked" />
+                                    </FlexLayout>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout></Border>
+                        </DataTemplate></CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

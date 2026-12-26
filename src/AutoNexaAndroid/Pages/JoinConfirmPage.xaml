@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="AutoNexaAndroid.Pages.JoinConfirmPage" Title="Confirm Join">
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="6">
+            <Label Text="Before you join" Style="{StaticResource TitleLabel}" />
+            <Label x:Name="CarLabel" Style="{StaticResource SubheadingLabel}" />
+            <Border Style="{StaticResource HeroPanel}">
+                <VerticalStackLayout Spacing="6">
+                    <Label x:Name="PriceLabel" Style="{StaticResource MutedLabel}" />
+                    <Label x:Name="SeatsLabel" Style="{StaticResource MutedLabel}" />
+                    <Label x:Name="DeadlineLabel" FontAttributes="Bold" />
+                </VerticalStackLayout>
+            </Border>
+            <Label Text="Choose refundable token" Style="{StaticResource HeadingLabel}" />
+            <HorizontalStackLayout Spacing="0">
+                <Button x:Name="Chip25" Text="25,000" Style="{StaticResource ChipSelectedButton}" Clicked="OnTokenChipClicked" />
+                <Button x:Name="Chip35" Text="35,000" Style="{StaticResource ChipButton}" Clicked="OnTokenChipClicked" />
+                <Button x:Name="Chip50" Text="50,000" Style="{StaticResource ChipButton}" Clicked="OnTokenChipClicked" />
+            </HorizontalStackLayout>
+            <Label Text="Or type amount (25,000 to 50,000)" Style="{StaticResource FieldLabel}" />
+            <Border Style="{StaticResource InputBorder}"><Entry x:Name="TokenEntry" Text="25000" Keyboard="Numeric" ReturnType="Done" /></Border>
+            <Border Style="{StaticResource GroupedPanel}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="How token money works" Style="{StaticResource SubheadingLabel}" />
+                    <Label Text="1. Joining only reserves your seat. Status: TokenPending. No money is marked paid." />
+                    <Label Text="2. Pay token by bank transfer and upload proof in Bookings." />
+                    <Label Text="3. Admin views proof. Only then token becomes Held and receipt is issued." />
+                    <Label Text="4. Held token is refundable if you cancel before price lock, or Admin cancels/expires the deal. Refund flow: Requested, Approved, Paid to your bank." />
+                    <Label Text="5. Car price is paid to the dealer by pay order, never to a personal account." />
+                    <Label Text="Dealer sees group count first. Your phone/CNIC are not shared for quotes." Style="{StaticResource MutedLabel}" />
+                </VerticalStackLayout>
+            </Border>
+            <ActivityIndicator x:Name="LoadingIndicator" IsRunning="False" IsVisible="False" />
+            <Label x:Name="StatusLabel" IsVisible="False" />
+            <Button x:Name="ConfirmButton" Text="Reserve My Seat" Clicked="OnConfirmClicked" />
+            <Button Text="Cancel" Style="{StaticResource SecondaryButton}" Clicked="OnCancelClicked" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

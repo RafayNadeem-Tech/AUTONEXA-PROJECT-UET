@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:AutoNexaAndroid.Models"
+             x:Class="AutoNexaAndroid.Pages.AdminUsersPage" Title="Users &amp; Identity">
+    <Grid RowDefinitions="Auto,Auto,*" Padding="{StaticResource PagePadding}" RowSpacing="8">
+        <VerticalStackLayout Spacing="6">
+            <Label Text="Users &amp; Identity" Style="{StaticResource TitleLabel}" />
+            <Label Text="CNIC review is manual Admin review, not NADRA. Admin role cannot be given in app." Style="{StaticResource CaptionLabel}" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <Border Style="{StaticResource InputBorder}"><SearchBar x:Name="SearchBox" Placeholder="Search name or email" SearchButtonPressed="OnSearch" /></Border>
+                <Button Grid.Column="1" Text="Search" Style="{StaticResource SmallButton}" Clicked="OnSearch" />
+            </Grid>
+            <ActivityIndicator x:Name="LoadingIndicator" IsRunning="False" IsVisible="False" />
+            <Label x:Name="StatusLabel" IsVisible="False" />
+        </VerticalStackLayout>
+        <Label Grid.Row="1" x:Name="CountLabel" Style="{StaticResource MutedLabel}" />
+        <RefreshView Grid.Row="2" x:Name="PullRefresh" Refreshing="OnPullRefresh">
+            <CollectionView ItemSizingStrategy="MeasureAllItems" x:Name="UsersList" RemainingItemsThreshold="5" RemainingItemsThresholdReached="OnLoadMore">
+                <CollectionView.EmptyView><Label Text="No users found." Style="{StaticResource MutedLabel}" HorizontalOptions="Center" /></CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:UserDto">
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,10">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="{Binding FullName}" Style="{StaticResource CardTitleLabel}" />
+                                <Label Text="{Binding RoleText}" Style="{StaticResource MutedLabel}" />
+                                <Label Text="{Binding PhoneNumber}" Style="{StaticResource CaptionLabel}" />
+                                <Label Text="{Binding StatusText}" Style="{StaticResource CaptionLabel}" />
+                                <Label Text="{Binding IdentityText}" Style="{StaticResource CaptionLabel}" />
+                                <FlexLayout Wrap="Wrap" Direction="Row" JustifyContent="Start">
+                                    <Button Text="Verify Identity" Style="{StaticResource SmallButton}" Margin="0,4,6,0" Clicked="OnVerifyIdentityClicked" />
+                                    <Button Text="Reject Identity" Style="{StaticResource SmallDangerButton}" Margin="0,4,6,0" Clicked="OnRejectIdentityClicked" />
+                                    <Button Text="Activate / Deactivate" Style="{StaticResource SmallButton}" Margin="0,4,6,0" Clicked="OnToggleActiveClicked" />
+                                    <Button Text="Buyer / Dealer Role" Style="{StaticResource SmallButton}" Margin="0,4,6,0" Clicked="OnRoleClicked" />
+                                </FlexLayout>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:AutoNexaAndroid.Models"
+             x:Class="AutoNexaAndroid.Pages.SupportPage" Title="Support">
+    <Grid RowDefinitions="Auto,*">
+        <VerticalStackLayout Grid.Row="0" Padding="16,10,16,4" Spacing="4">
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Grid.Column="0" Text="Support" Style="{StaticResource TitleLabel}" />
+                <Button Grid.Column="1" Text="New Ticket" Style="{StaticResource SmallButton}"
+                        Clicked="OnNewTicketClicked" />
+            </Grid>
+            <VerticalStackLayout x:Name="NewTicketLayout" IsVisible="False" Spacing="4">
+                <Label Text="Category" Style="{StaticResource FieldLabel}" />
+                <Border Style="{StaticResource InputBorder}"><Picker x:Name="CategoryPicker" Title="Category">
+                    <Picker.Items>
+                        <x:String>General</x:String><x:String>Payment</x:String>
+                        <x:String>Deal</x:String><x:String>Account</x:String><x:String>Dealer</x:String>
+                    </Picker.Items>
+                </Picker></Border>
+                <Label Text="Subject" Style="{StaticResource FieldLabel}" />
+                <Border Style="{StaticResource InputBorder}"><Entry x:Name="SubjectEntry" Placeholder="Short subject" MaxLength="120" /></Border>
+                <Label Text="Message" Style="{StaticResource FieldLabel}" />
+                <Border Style="{StaticResource InputBorder}"><Editor x:Name="MessageEditor" Placeholder="Explain your problem" HeightRequest="110" /></Border>
+                <Button Text="Create Ticket" Clicked="OnCreateTicketClicked" />
+            </VerticalStackLayout>
+            <ActivityIndicator x:Name="LoadingIndicator" IsRunning="False" IsVisible="False" />
+            <Label x:Name="StatusLabel" IsVisible="False" />
+        </VerticalStackLayout>
+        <RefreshView Grid.Row="1" x:Name="PullRefresh" Refreshing="OnPullRefresh">
+            <CollectionView ItemSizingStrategy="MeasureAllItems" x:Name="TicketsList" SelectionMode="Single"
+                            SelectionChanged="OnTicketSelected">
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout Padding="32">
+                        <Label Text="No tickets yet. Tap New Ticket if you need help."
+                               Style="{StaticResource SubheadingLabel}" HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:TicketDto">
+                        <Border AutomationId="autonexa-card" Style="{StaticResource Card}" Margin="16,0,16,10">
+                            <VerticalStackLayout Spacing="3">
+                                <Label Text="{Binding TitleText}" Style="{StaticResource SubheadingLabel}" />
+                                <Label Text="{Binding StatusText}" TextColor="{Binding StatusColor}"
+                                       FontSize="12" FontAttributes="Bold" />
+                                <Label Text="{Binding Message}" Style="{StaticResource MutedLabel}"
+                                       MaxLines="2" LineBreakMode="TailTruncation" />
+                                <Label Text="Tap to open and reply  >" Style="{StaticResource CaptionLabel}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="AutoNexaAndroid.Pages.SecurityPage" Title="Security">
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="4">
+            <Label Text="Security" Style="{StaticResource TitleLabel}" />
+            <Label Text="Change password" Style="{StaticResource HeadingLabel}" />
+            <Label Text="Changing password logs out all devices." Style="{StaticResource MutedLabel}" />
+            <Label Text="Old password" Style="{StaticResource FieldLabel}" />
+            <Border Style="{StaticResource InputBorder}"><Grid ColumnDefinitions="*,Auto"><Entry x:Name="OldPasswordEntry" IsPassword="True" /><Button Grid.Column="1" Text="" ImageSource="{AppThemeBinding Light=icon_eye_dark.png, Dark=icon_eye.png}" Style="{StaticResource EyeButton}"
+                        WidthRequest="52" VerticalOptions="Center"
+                        SemanticProperties.Description="Show password"
+                        Clicked="OnToggleOldPasswordEntryClicked" /></Grid></Border>
+            <Label Text="New strong password" Style="{StaticResource FieldLabel}" />
+            <Border Style="{StaticResource InputBorder}"><Grid ColumnDefinitions="*,Auto"><Entry x:Name="NewPasswordEntry" IsPassword="True" TextChanged="OnNewPasswordTextChanged" /><Button Grid.Column="1" Text="" ImageSource="{AppThemeBinding Light=icon_eye_dark.png, Dark=icon_eye.png}" Style="{StaticResource EyeButton}"
+                        WidthRequest="52" VerticalOptions="Center"
+                        SemanticProperties.Description="Show password"
+                        Clicked="OnToggleNewPasswordEntryClicked" /></Grid></Border>
+            <ProgressBar x:Name="StrengthBar" Progress="0" />
+            <Label x:Name="ChecklistLabel" Style="{StaticResource MutedLabel}" />
+            <Button Text="Change Password" Clicked="OnChangePasswordClicked" />
+            <BoxView Style="{StaticResource Hairline}" />
+            <Label Text="Delete account" Style="{StaticResource HeadingLabel}" />
+            <Label Text="Danger zone. This deletes personal data. Active booking/refund must finish first. Admin account cannot be deleted in app."
+                   Style="{StaticResource ErrorLabel}" />
+            <Label Text="Password" Style="{StaticResource FieldLabel}" />
+            <Border Style="{StaticResource InputBorder}"><Grid ColumnDefinitions="*,Auto"><Entry x:Name="DeletePasswordEntry" IsPassword="True" /><Button Grid.Column="1" Text="" ImageSource="{AppThemeBinding Light=icon_eye_dark.png, Dark=icon_eye.png}" Style="{StaticResource EyeButton}"
+                        WidthRequest="52" VerticalOptions="Center"
+                        SemanticProperties.Description="Show password"
+                        Clicked="OnToggleDeletePasswordEntryClicked" /></Grid></Border>
+            <Button Text="Email Delete OTP" Style="{StaticResource SecondaryButton}"
+                    Clicked="OnRequestDeleteOtpClicked" />
+            <Label Text="OTP from email" Style="{StaticResource FieldLabel}" />
+            <Border Style="{StaticResource InputBorder}"><Entry x:Name="DeleteOtpEntry" Keyboard="Numeric" MaxLength="6" /></Border>
+            <Label Text="Type DELETE" Style="{StaticResource FieldLabel}" />
+            <Border Style="{StaticResource InputBorder}"><Entry x:Name="DeleteTypeEntry" Placeholder="DELETE" /></Border>
+            <Label x:Name="StatusLabel" IsVisible="False" />
+            <Button Text="Delete Account Permanently" Style="{StaticResource DangerButton}"
+                    Clicked="OnDeleteAccountClicked" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

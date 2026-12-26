@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="AutoNexaAndroid.Pages.QuotePage" Title="Dealer Quote">
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="4">
+            <Label x:Name="DealLabel" Style="{StaticResource TitleLabel}" />
+            <Label x:Name="DealInfoLabel" Style="{StaticResource MutedLabel}" />
+            <Label Text="Quoted price per car (PKR, whole rupees, below market)" Style="{StaticResource FieldLabel}" />
+            <Border Style="{StaticResource InputBorder}"><Entry x:Name="PriceEntry" Keyboard="Numeric" Placeholder="Quoted price" /></Border>
+            <Label Text="Delivery days" Style="{StaticResource FieldLabel}" />
+            <Border Style="{StaticResource InputBorder}"><Entry x:Name="DaysEntry" Keyboard="Numeric" Text="60" /></Border>
+            <Label Text="Notes (extras included or separate)" Style="{StaticResource FieldLabel}" />
+            <Border Style="{StaticResource InputBorder}"><Editor x:Name="NotesEditor" HeightRequest="90" Placeholder="What is included?" /></Border>
+            <Label x:Name="StatusLabel" IsVisible="False" />
+            <Button x:Name="SubmitButton" Text="Submit Quote" Clicked="OnSubmitClicked" />
+            <Button x:Name="WithdrawButton" Text="Withdraw Quote" Style="{StaticResource DangerButton}"
+                    IsVisible="False" Clicked="OnWithdrawClicked" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

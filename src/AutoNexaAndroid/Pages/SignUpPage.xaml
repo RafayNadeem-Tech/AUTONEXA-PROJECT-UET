@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="AutoNexaAndroid.Pages.SignUpPage"
+             Title="Sign Up">
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource AuthPadding}" Spacing="4">
+            <Image Source="{AppThemeBinding Light=logo_light.png, Dark=logo_dark.png}" HeightRequest="131" WidthRequest="200" Aspect="AspectFit" HorizontalOptions="Center" SemanticProperties.Description="AutoNexa logo" />
+            <Label Text="Create Buyer Account" Style="{StaticResource TitleLabel}" />
+            <Label Text="An OTP will be emailed to verify your account. Dealers sign up here first, then Admin promotes the account to Dealer." Style="{StaticResource MutedLabel}" />
+            <Label Text="Full name" Style="{StaticResource FieldLabel}" />
+            <Border Style="{StaticResource InputBorder}"><Entry x:Name="NameEntry" Placeholder="Your full name" ReturnType="Next" TextChanged="OnPasswordTextChanged" SemanticProperties.Description="Full name" /></Border>
+            <Label Text="Email (OTP will be sent here)" Style="{StaticResource FieldLabel}" />
+            <Border Style="{StaticResource InputBorder}"><Entry x:Name="EmailEntry" Placeholder="your@email.com" Keyboard="Email" ReturnType="Next" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" TextChanged="OnPasswordTextChanged" SemanticProperties.Description="Email address" /></Border>
+            <Label Text="Phone number" Style="{StaticResource FieldLabel}" />
+            <Border Style="{StaticResource InputBorder}"><Entry x:Name="PhoneEntry" Placeholder="+92 300 1234567" Keyboard="Telephone" ReturnType="Next" SemanticProperties.Description="Phone number" /></Border>
+            <Label Text="Strong password" Style="{StaticResource FieldLabel}" />
+            <Border Style="{StaticResource InputBorder}"><Grid ColumnDefinitions="*,Auto"><Entry x:Name="PasswordEntry" Placeholder="Minimum 10 characters" IsPassword="True" ReturnType="Next" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" TextChanged="OnPasswordTextChanged" SemanticProperties.Description="Strong password" /><Button Grid.Column="1" Text="" ImageSource="{AppThemeBinding Light=icon_eye_dark.png, Dark=icon_eye.png}" Style="{StaticResource EyeButton}"
+                        WidthRequest="52" VerticalOptions="Center"
+                        SemanticProperties.Description="Show password"
+                        Clicked="OnTogglePasswordEntryClicked" /></Grid></Border>
+            <ProgressBar x:Name="StrengthBar" Progress="0" />
+            <Label x:Name="ChecklistLabel" Text="" Style="{StaticResource MutedLabel}" />
+            <Label Text="Confirm password" Style="{StaticResource FieldLabel}" />
+            <Border Style="{StaticResource InputBorder}"><Grid ColumnDefinitions="*,Auto"><Entry x:Name="ConfirmEntry" Placeholder="Type password again" IsPassword="True" ReturnType="Next" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" SemanticProperties.Description="Confirm password" /><Button Grid.Column="1" Text="" ImageSource="{AppThemeBinding Light=icon_eye_dark.png, Dark=icon_eye.png}" Style="{StaticResource EyeButton}"
+                        WidthRequest="52" VerticalOptions="Center"
+                        SemanticProperties.Description="Show password"
+                        Clicked="OnToggleConfirmEntryClicked" /></Grid></Border>
+            <Label Text="CNIC (optional now, required before joining a deal)" Style="{StaticResource FieldLabel}" />
+            <Border Style="{StaticResource InputBorder}"><Entry x:Name="CnicEntry" Placeholder="13 digits with dashes" Keyboard="Numeric" ReturnType="Next" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" SemanticProperties.Description="CNIC number" /></Border>
+            <Label Text="Referral code (optional)" Style="{StaticResource FieldLabel}" />
+            <Border Style="{StaticResource InputBorder}"><Entry x:Name="ReferralEntry" Placeholder="ANX-0001" ReturnType="Done" IsSpellCheckEnabled="False" SemanticProperties.Description="Referral code" /></Border>
+            <ActivityIndicator x:Name="LoadingIndicator" IsRunning="False" IsVisible="False" />
+            <Label x:Name="StatusLabel" Text="" IsVisible="False" />
+            <Button x:Name="SubmitButton" Text="Sign Up and Email OTP" Clicked="OnSignUpClicked" />
+            <Label Text="Your CNIC is stored hashed and shown masked. Admin sees masked CNIC only." Style="{StaticResource CaptionLabel}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
