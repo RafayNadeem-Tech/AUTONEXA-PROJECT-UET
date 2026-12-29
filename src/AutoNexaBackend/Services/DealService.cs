@@ -236,7 +236,7 @@ public class DealService
             " price " + quote.QuotedPrice +
             (groupFull ? "" : " OVERRIDE group not full: " + InputGuard.Clean(overrideReason, 500)));
         return (true, "Quote accepted. " + quote.CarName + " price locked at PKR " +
-            quote.QuotedPrice.ToString("N0") + " (" + quote.DiscountPercent + "% saving).");
+            quote.QuotedPrice.ToString("N0") + " (" + quote.DiscountPercent.ToString("0.##") + "% saving).");
     }
 
     // ---- Module 8: admin car / deal / user management ----

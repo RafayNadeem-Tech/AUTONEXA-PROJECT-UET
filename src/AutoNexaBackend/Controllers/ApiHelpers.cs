@@ -154,7 +154,7 @@ public static class ApiHelpers
             targetGroupSize = d.TargetGroupSize, joinedCount = d.JoinedCount,
             seatsLeft = Math.Max(0, d.TargetGroupSize - d.JoinedCount),
             status = d.Status, deadlineDate = d.DeadlineDate,
-            negotiatedPrice = d.NegotiatedPrice, discountPercent = d.DiscountPercent,
+            negotiatedPrice = d.NegotiatedPrice, discountPercent = Math.Round(d.DiscountPercent, 2),
             vehicleType = d.VehicleType, city = d.City, mainImageId = d.MainImageId,
             isWishlisted = d.IsWishlisted,
             imageUrl = d.MainImageId > 0 ? "api/cars/images/" + d.MainImageId + "?size=thumb" : "",
@@ -169,7 +169,7 @@ public static class ApiHelpers
     {
         quoteId = q.QuoteId, dealerId = q.DealerId, dealerName = q.DealerName,
         dealId = q.DealId, carName = q.CarName, quotedPrice = q.QuotedPrice,
-        discountPercent = q.DiscountPercent, validUntil = q.ValidUntil,
+        discountPercent = Math.Round(q.DiscountPercent, 2), validUntil = q.ValidUntil,
         deliveryDays = q.DeliveryDays, notes = q.Notes, status = q.Status
     };
 }
