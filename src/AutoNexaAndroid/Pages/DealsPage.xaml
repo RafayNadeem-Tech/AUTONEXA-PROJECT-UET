@@ -6,7 +6,7 @@
     <Grid RowDefinitions="Auto,Auto,*">
         <Grid x:Name="HeaderGrid" Grid.Row="0" Padding="16,8,16,4"
               RowDefinitions="Auto,Auto">
-            <Label x:Name="HeaderTitle" Grid.Row="0" Text="Group Deals"
+            <Label x:Name="HeaderTitle" Grid.Row="0" Text="Group Deals" FontSize="22" Margin="0,5,0,12"
                    Style="{StaticResource TitleLabel}" />
             <Border Style="{StaticResource InputBorder}" Grid.Row="1"><SearchBar x:Name="SearchEntry" Placeholder="Search car models or group deals..."
                        TextChanged="OnSearchTextChanged" SemanticProperties.Description="Search deals" /></Border>
@@ -56,7 +56,7 @@
                                            BackgroundColor="#990D0E12" Padding="10,5"
                                            HorizontalOptions="Start" VerticalOptions="Start" Margin="10" />
                                 </Grid>
-                                <VerticalStackLayout Padding="14,10,14,12" Spacing="3">
+                                <VerticalStackLayout Padding="16,14,16,16" Spacing="5">
                                     <Label Text="{Binding CarName}" Style="{StaticResource SubheadingLabel}"
                                            MaxLines="1" LineBreakMode="TailTruncation" />
                                     <Label Text="{Binding SpecText}" Style="{StaticResource CaptionLabel}" />
@@ -67,8 +67,9 @@
                                                TextColor="{Binding SavingColor}" FontAttributes="Bold"
                                                FontSize="13" VerticalOptions="Center" />
                                     </VerticalStackLayout>
-                                    <ProgressBar Progress="{Binding Progress}"
-                                                 ProgressColor="{Binding ProgressColor}" />
+                                    <BoxView Style="{StaticResource Hairline}" Margin="0,8" />
+                                    <ProgressBar HeightRequest="9" Progress="{Binding Progress}"
+                                                 ProgressColor="{AppThemeBinding Light={StaticResource GoldFillLight}, Dark={StaticResource GoldFillDark}}" />
                                     <Grid ColumnDefinitions="*,Auto">
                                         <Label Grid.Column="0" Text="{Binding JoinedText}" FontAttributes="Bold" FontSize="13" />
                                         <Label Grid.Column="1" Text="{Binding SlotsText}" Style="{StaticResource CaptionLabel}" />

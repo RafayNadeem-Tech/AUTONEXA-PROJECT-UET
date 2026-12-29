@@ -19,7 +19,9 @@ namespace AutoNexaAndroid.Pages
         {
             InitializeComponent(); Ui.ApplyLanguage(this);
             Title = LanguageService.T("Deals");
-            HeaderTitle.Text = LanguageService.T("GroupDeals");
+            var firstName = ApiClient.CurrentUser?.FullName?.Trim().Split(' ')[0];
+            HeaderTitle.Text = LanguageService.Current == LanguageService.English && !string.IsNullOrWhiteSpace(firstName)
+                ? $"Assalam-o-Alaikum, {firstName}" : LanguageService.T("GroupDeals");
             SearchEntry.Placeholder = LanguageService.T("SearchDeals");
             DealsList.ItemsSource = deals;
         }

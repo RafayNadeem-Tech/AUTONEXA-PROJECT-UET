@@ -12,7 +12,7 @@
             <Button x:Name="CompareButton" Grid.Row="0" Grid.Column="1" Text="Compare"
                     Style="{StaticResource SmallButton}" Clicked="OnCompareClicked" />
             <Border Style="{StaticResource InputBorder}" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"><SearchBar x:Name="SearchEntry"
-                       Placeholder="Search cars..." TextChanged="OnSearchTextChanged"
+                       Placeholder="Search by make or model…" TextChanged="OnSearchTextChanged"
                        SemanticProperties.Description="Search cars" /></Border>
         </Grid>
         <VerticalStackLayout Grid.Row="1" Padding="16,0,16,4" Spacing="2">
@@ -32,8 +32,8 @@
             <Button x:Name="RetryButton" Text="Retry" Style="{StaticResource SecondaryButton}"
                     IsVisible="False" Clicked="OnRetryClicked" />
             <VerticalStackLayout x:Name="SkeletonLayout" IsVisible="False" Spacing="12">
-                <BoxView AutomationId="autonexa-skeleton" Style="{StaticResource SkeletonBox}" HeightRequest="240" />
-                <BoxView AutomationId="autonexa-skeleton" Style="{StaticResource SkeletonBox}" HeightRequest="240" />
+                <BoxView AutomationId="autonexa-skeleton" Style="{StaticResource SkeletonBox}" HeightRequest="208" />
+                <BoxView AutomationId="autonexa-skeleton" Style="{StaticResource SkeletonBox}" HeightRequest="208" />
             </VerticalStackLayout>
         </VerticalStackLayout>
         <RefreshView Grid.Row="2" x:Name="Refresh" Refreshing="OnRefreshing">
@@ -54,7 +54,7 @@
                         <Border AutomationId="autonexa-card" Style="{StaticResource Card}" Padding="0" Margin="16,0,16,14">
                             <VerticalStackLayout Spacing="0">
                                 <Grid>
-                                    <Image Source="{Binding PictureUrl}" HeightRequest="240"
+                                    <Image Source="{Binding PictureUrl}" HeightRequest="208"
                                            Aspect="AspectFill"
                                            SemanticProperties.Description="{Binding Title}" />
                                     <Button Text="{Binding HeartText}" Style="{StaticResource HeartOverlayButton}"

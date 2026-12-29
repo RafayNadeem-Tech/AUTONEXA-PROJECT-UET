@@ -8,7 +8,7 @@
             <ScrollView>
                 <VerticalStackLayout Spacing="4" Padding="0,0,0,24">
                     <Grid>
-                        <CarouselView x:Name="Gallery" HeightRequest="260" Loop="False"
+                        <CarouselView x:Name="Gallery" HeightRequest="284" Loop="False"
                                       IndicatorView="GalleryDots" CurrentItemChanged="OnGalleryChanged">
                             <CarouselView.ItemTemplate>
                                 <DataTemplate x:DataType="models:CarImageDto">
@@ -22,7 +22,7 @@
                                HorizontalOptions="End" VerticalOptions="End" Margin="12" />
                     </Grid>
                     <IndicatorView x:Name="GalleryDots" HorizontalOptions="Center" Margin="0,6" IndicatorColor="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" SelectedIndicatorColor="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
-                    <VerticalStackLayout Padding="16,4,16,0" Spacing="4">
+                    <VerticalStackLayout Padding="18,8,18,0" Spacing="7">
                         <Grid ColumnDefinitions="*,Auto">
                             <Label x:Name="TitleLabel" Grid.Column="0" Style="{StaticResource TitleLabel}" />
                             <Button x:Name="HeartButton" Grid.Column="1" Text="&#9825;" FontSize="22"

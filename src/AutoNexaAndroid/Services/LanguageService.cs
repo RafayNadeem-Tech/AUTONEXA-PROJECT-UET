@@ -23,7 +23,7 @@ public static class LanguageService
         ["Profile"] = ("Profile", "پروفائل"), ["Admin"] = ("Admin", "ایڈمن"),
         ["Dealer"] = ("Dealer", "ڈیلر"), ["Login"] = ("Login", "لاگ ان"),
         ["SignUp"] = ("Sign Up", "اکاؤنٹ بنائیں"),
-        ["Welcome"] = ("Group Car Buying - buy together, pay less.",
+        ["Welcome"] = ("Sign in to access group car deals in Pakistan.",
                        "گروپ کار خریداری - مل کر خریدیں، کم ادا کریں۔"),
         ["Logout"] = ("Logout", "لاگ آؤٹ"), ["Support"] = ("Support", "مدد"),
         ["Wishlist"] = ("Wishlist", "پسندیدہ"),

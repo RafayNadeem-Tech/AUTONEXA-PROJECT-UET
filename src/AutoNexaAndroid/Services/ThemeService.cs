@@ -46,7 +46,7 @@ public static class ThemeService
             _ = Task.Run(async () => { await Task.Delay(450); MainThread.BeginInvokeOnMainThread(App.RecreateRootForTheme); });
         }
     }
-    public static Color PageBackground() => IsDark ? Color.FromArgb("#0D0E12") : Color.FromArgb("#F5F5F0");
+    public static Color PageBackground() => IsDark ? Color.FromArgb("#0D0E12") : Color.FromArgb("#FBF9F4");
     public static void ForcePage(ContentPage page)
     {
         if (page == null) return;
@@ -54,7 +54,7 @@ public static class ThemeService
         if (page.Parent is NavigationPage nav) { var (bar, text) = NavBarColors(); nav.BarBackgroundColor = bar; nav.BarTextColor = text; }
         ApplyAndroidChrome(IsDark);
     }
-    public static (Color Bar, Color Text) NavBarColors() => IsDark ? (Color.FromArgb("#1A1C23"), Color.FromArgb("#EAECEF")) : (Color.FromArgb("#FFFFFF"), Color.FromArgb("#111111"));
+    public static (Color Bar, Color Text) NavBarColors() => IsDark ? (Color.FromArgb("#1D1D20"), Color.FromArgb("#FAF9F7")) : (Color.FromArgb("#FFFFFF"), Color.FromArgb("#111111"));
     public static void ApplyAndroidChrome(bool dark)
     {
 #if ANDROID
@@ -62,8 +62,12 @@ public static class ThemeService
         {
             AndroidX.AppCompat.App.AppCompatDelegate.DefaultNightMode = dark ? AndroidX.AppCompat.App.AppCompatDelegate.ModeNightYes : AndroidX.AppCompat.App.AppCompatDelegate.ModeNightNo;
             var activity = Platform.CurrentActivity; var window = activity?.Window; if (window == null) return;
-            var bar = Android.Graphics.Color.ParseColor(dark ? "#1A1C23" : "#FFFFFF");
-            window.SetStatusBarColor(bar); window.SetNavigationBarColor(bar);
+            var bar = Android.Graphics.Color.ParseColor(dark ? "#1D1D20" : "#FFFFFF");
+            if (!OperatingSystem.IsAndroidVersionAtLeast(35))
+            {
+                window.SetStatusBarColor(bar);
+                window.SetNavigationBarColor(bar);
+            }
             var controller = AndroidX.Core.View.WindowCompat.GetInsetsController(window, window.DecorView);
             if (controller != null) { controller.AppearanceLightStatusBars = !dark; controller.AppearanceLightNavigationBars = !dark; }
         } catch { }

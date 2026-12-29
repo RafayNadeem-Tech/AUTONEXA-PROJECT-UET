@@ -3,7 +3,7 @@
      radius lock 8/12/16/24, spacing 4/8, targets 44pt+, Android press states. -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
-    <Style TargetType="ContentPage">
+    <Style TargetType="ContentPage" ApplyToDerivedTypes="True">
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}" />
     </Style>
     <Style TargetType="Label">
@@ -91,23 +91,23 @@
     </Style>
     <!-- Cards only for discrete tappable objects (deal, car, booking). -->
     <Style x:Key="Card" TargetType="Border">
-        <Setter Property="Shadow"><Setter.Value><Shadow Brush="Black" Opacity="0.07" Radius="14" Offset="0,4" /></Setter.Value></Setter>
+        <Setter Property="Shadow"><Setter.Value><Shadow Brush="Black" Opacity="0.10" Radius="8" Offset="0,3" /></Setter.Value></Setter>
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
         <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" /><Setter Property="StrokeThickness" Value="1" />
         <Setter Property="Padding" Value="16" /><Setter Property="Margin" Value="0,0,0,12" />
-        <Setter Property="StrokeShape"><Setter.Value><RoundRectangle CornerRadius="18" /></Setter.Value></Setter>
+        <Setter Property="StrokeShape"><Setter.Value><RoundRectangle CornerRadius="13" /></Setter.Value></Setter>
     </Style>
     <Style x:Key="HeroPanel" TargetType="Border">
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceMutedLight}, Dark={StaticResource SurfaceMutedDark}}" />
         <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" /><Setter Property="StrokeThickness" Value="1" />
         <Setter Property="Padding" Value="20" /><Setter Property="Margin" Value="0,0,0,16" />
-        <Setter Property="StrokeShape"><Setter.Value><RoundRectangle CornerRadius="18" /></Setter.Value></Setter>
+        <Setter Property="StrokeShape"><Setter.Value><RoundRectangle CornerRadius="13" /></Setter.Value></Setter>
     </Style>
     <Style x:Key="GroupedPanel" TargetType="Border">
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
         <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" /><Setter Property="StrokeThickness" Value="1" />
         <Setter Property="Padding" Value="16" /><Setter Property="Margin" Value="0,0,0,12" />
-        <Setter Property="StrokeShape"><Setter.Value><RoundRectangle CornerRadius="18" /></Setter.Value></Setter>
+        <Setter Property="StrokeShape"><Setter.Value><RoundRectangle CornerRadius="13" /></Setter.Value></Setter>
     </Style>
     <Style x:Key="Hairline" TargetType="BoxView">
         <Setter Property="HeightRequest" Value="1" /><Setter Property="Color" Value="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
@@ -129,8 +129,8 @@
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource GoldFillLight}, Dark={StaticResource GoldFillDark}}" />
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnGoldLight}, Dark={StaticResource OnGoldDark}}" />
         <Setter Property="FontAttributes" Value="Bold" /><Setter Property="FontSize" Value="16" />
-        <Setter Property="CornerRadius" Value="14" /><Setter Property="Padding" Value="16,12" />
-        <Setter Property="Margin" Value="0,6,0,6" /><Setter Property="MinimumHeightRequest" Value="54" />
+        <Setter Property="CornerRadius" Value="9" /><Setter Property="Padding" Value="14,10" />
+        <Setter Property="Margin" Value="0,6,0,6" /><Setter Property="MinimumHeightRequest" Value="50" />
     </Style>
     <!-- Named button styles carry FULL setters: an explicit style replaces
          the implicit Button style in MAUI (no inheritance without BasedOn),
@@ -152,8 +152,8 @@
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
         <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource GoldFillLight}, Dark={StaticResource GoldFillDark}}" /><Setter Property="BorderWidth" Value="1.5" />
         <Setter Property="FontAttributes" Value="Bold" /><Setter Property="FontSize" Value="16" />
-        <Setter Property="CornerRadius" Value="14" /><Setter Property="Padding" Value="16,12" />
-        <Setter Property="Margin" Value="0,6,0,6" /><Setter Property="MinimumHeightRequest" Value="54" />
+        <Setter Property="CornerRadius" Value="9" /><Setter Property="Padding" Value="14,10" />
+        <Setter Property="Margin" Value="0,6,0,6" /><Setter Property="MinimumHeightRequest" Value="50" />
     </Style>
     <Style x:Key="GhostButton" TargetType="Button">
         <Setter Property="VisualStateManager.VisualStateGroups"><Setter.Value>
@@ -171,8 +171,8 @@
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" /><Setter Property="BorderWidth" Value="0" />
         <Setter Property="FontAttributes" Value="Bold" /><Setter Property="FontSize" Value="16" />
-        <Setter Property="CornerRadius" Value="14" /><Setter Property="Padding" Value="16,12" />
-        <Setter Property="Margin" Value="0,6,0,6" /><Setter Property="MinimumHeightRequest" Value="54" />
+        <Setter Property="CornerRadius" Value="9" /><Setter Property="Padding" Value="14,10" />
+        <Setter Property="Margin" Value="0,6,0,6" /><Setter Property="MinimumHeightRequest" Value="50" />
     </Style>
     <Style x:Key="DangerButton" TargetType="Button">
         <Setter Property="VisualStateManager.VisualStateGroups"><Setter.Value>
@@ -190,8 +190,8 @@
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnAccentLight}, Dark={StaticResource OnAccentDark}}" />
         <Setter Property="FontAttributes" Value="Bold" /><Setter Property="FontSize" Value="16" />
-        <Setter Property="CornerRadius" Value="14" /><Setter Property="Padding" Value="16,12" />
-        <Setter Property="Margin" Value="0,6,0,6" /><Setter Property="MinimumHeightRequest" Value="54" />
+        <Setter Property="CornerRadius" Value="9" /><Setter Property="Padding" Value="14,10" />
+        <Setter Property="Margin" Value="0,6,0,6" /><Setter Property="MinimumHeightRequest" Value="50" />
     </Style>
     <Style x:Key="SmallButton" TargetType="Button">
         <Setter Property="VisualStateManager.VisualStateGroups"><Setter.Value>
@@ -408,13 +408,13 @@
         <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
         <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="Padding" Value="14,2" /><Setter Property="Margin" Value="0,0,0,6" />
-        <Setter Property="StrokeShape"><Setter.Value><RoundRectangle CornerRadius="12" /></Setter.Value></Setter>
+        <Setter Property="StrokeShape"><Setter.Value><RoundRectangle CornerRadius="10" /></Setter.Value></Setter>
     </Style>
     <Style x:Key="PricePanel" TargetType="Border">
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceMutedLight}, Dark={StaticResource SurfaceMutedDark}}" />
         <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
         <Setter Property="StrokeThickness" Value="1" />
-        <Setter Property="Padding" Value="16,12" /><Setter Property="Margin" Value="0,10,0,10" />
+        <Setter Property="Padding" Value="14,10" /><Setter Property="Margin" Value="0,10,0,10" />
         <Setter Property="StrokeShape"><Setter.Value><RoundRectangle CornerRadius="14" /></Setter.Value></Setter>
     </Style>
     <Style x:Key="StatCard" TargetType="Border">
@@ -422,8 +422,8 @@
         <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
         <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="Padding" Value="16,14" />
-        <Setter Property="Shadow"><Setter.Value><Shadow Brush="Black" Opacity="0.07" Radius="14" Offset="0,4" /></Setter.Value></Setter>
-        <Setter Property="StrokeShape"><Setter.Value><RoundRectangle CornerRadius="16" /></Setter.Value></Setter>
+        <Setter Property="Shadow"><Setter.Value><Shadow Brush="Black" Opacity="0.10" Radius="8" Offset="0,3" /></Setter.Value></Setter>
+        <Setter Property="StrokeShape"><Setter.Value><RoundRectangle CornerRadius="10" /></Setter.Value></Setter>
     </Style>
     <Style x:Key="MenuRowCard" TargetType="Border">
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
@@ -521,14 +521,14 @@
         <Setter Property="StrokeThickness" Value="1.5" />
         <Setter Property="StrokeDashArray" Value="6,4" />
         <Setter Property="Padding" Value="24" /><Setter Property="Margin" Value="16" />
-        <Setter Property="StrokeShape"><Setter.Value><RoundRectangle CornerRadius="18" /></Setter.Value></Setter>
+        <Setter Property="StrokeShape"><Setter.Value><RoundRectangle CornerRadius="13" /></Setter.Value></Setter>
     </Style>
     <Style x:Key="OtpBoxBorder" TargetType="Border">
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
         <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
         <Setter Property="StrokeThickness" Value="1.5" />
         <Setter Property="Padding" Value="2" /><Setter Property="HeightRequest" Value="60" />
-        <Setter Property="StrokeShape"><Setter.Value><RoundRectangle CornerRadius="12" /></Setter.Value></Setter>
+        <Setter Property="StrokeShape"><Setter.Value><RoundRectangle CornerRadius="10" /></Setter.Value></Setter>
     </Style>
 
     <!-- Controls that had NO implicit style: native defaults follow the

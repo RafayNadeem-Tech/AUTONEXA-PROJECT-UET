@@ -8,7 +8,7 @@
             <ScrollView>
                 <VerticalStackLayout Spacing="4" Padding="0,0,0,24">
                     <Grid>
-                        <CarouselView x:Name="Gallery" HeightRequest="260" Loop="False"
+                        <CarouselView x:Name="Gallery" HeightRequest="284" Loop="False"
                                       IndicatorView="GalleryDots" CurrentItemChanged="OnGalleryChanged">
                             <CarouselView.ItemTemplate>
                                 <DataTemplate x:DataType="models:CarImageDto">
@@ -25,7 +25,7 @@
                                HorizontalOptions="Start" VerticalOptions="Start" Margin="12" />
                     </Grid>
                     <IndicatorView x:Name="GalleryDots" HorizontalOptions="Center" Margin="0,6" IndicatorColor="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" SelectedIndicatorColor="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
-                    <VerticalStackLayout Padding="16,4,16,0" Spacing="4">
+                    <VerticalStackLayout Padding="18,8,18,0" Spacing="7">
                         <Grid ColumnDefinitions="*,Auto">
                             <Label x:Name="TitleLabel" Grid.Column="0" Style="{StaticResource TitleLabel}" />
                             <Button x:Name="HeartButton" Grid.Column="1" Text="&#9825;" FontSize="22"
@@ -56,7 +56,12 @@
                         <Label x:Name="JoinInfoLabel" Style="{StaticResource MutedLabel}" />
                         <Label Text="How it works" Style="{StaticResource HeadingLabel}" />
                         <Border Style="{StaticResource GroupedPanel}" Margin="0">
-                            <Label Text="1. Join group and reserve seat (TokenPending).&#10;2. Upload token proof; Admin verifies, token Held.&#10;3. Dealers quote; Admin locks one price for everyone.&#10;4. Pay order to dealer, then delivery stages in Bookings." />
+                            <VerticalStackLayout Spacing="12">
+                                    <Label Text="①   Join the group and reserve your seat" FontAttributes="Bold" />
+                                    <Label Text="②   Upload token proof for admin verification" />
+                                    <Label Text="③   Dealers quote and admin locks the price" />
+                                    <Label Text="④   Pay the dealer and track delivery in Bookings" />
+                                </VerticalStackLayout>
                         </Border>
                         <Label Text="Trust" Style="{StaticResource HeadingLabel}" />
                         <Label x:Name="TrustLabel" Style="{StaticResource MutedLabel}"

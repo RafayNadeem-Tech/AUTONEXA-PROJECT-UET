@@ -41,12 +41,12 @@ namespace AutoNexaAndroid
                 button.Pressed += async (_, _) =>
                 {
                     if (!Motion.ReducedMotion)
-                        await button.ScaleTo(0.97, 90, Easing.CubicOut);
+                        await button.ScaleToAsync(0.97, 90, Easing.CubicOut);
                 };
                 button.Released += async (_, _) =>
                 {
                     if (!Motion.ReducedMotion)
-                        await button.ScaleTo(1, 120, Easing.CubicOut);
+                        await button.ScaleToAsync(1, 120, Easing.CubicOut);
                 };
             });
 

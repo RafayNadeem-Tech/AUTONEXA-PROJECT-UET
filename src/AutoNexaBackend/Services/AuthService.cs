@@ -153,12 +153,15 @@ public class AuthService
         {
             if (!db.IsAuthAttemptValid(attemptId, user.UserId, purpose))
                 return (true, generic, fakeAttempt); // no OTP created (H1)
-            var (canResend, _) = db.TryMarkAttemptResent(attemptId);
-            if (!canResend || db.OtpCapReached(user.UserId) || !email.IsConfigured)
-                return (true, generic, attemptId);
-            var sentLogin = SendOtp(user.UserId, emailAddress, purpose, generic, attemptId);
-            db.Audit(user.UserId, "OtpResent", purpose + " OTP resent inside verified attempt");
-            return (true, generic, attemptId);
+            if (!email.IsConfigured || db.OtpCapReached(user.UserId))
+                return (false, "Cannot send another OTP right now. Please try later.", attemptId);
+            var (canResend, wait) = db.TryMarkAttemptResent(attemptId);
+            if (!canResend)
+                return (false, $"Please wait {wait} seconds before requesting another OTP.", attemptId);
+            var sent = SendOtp(user.UserId, emailAddress, purpose, "New OTP sent. Check your email.", attemptId);
+            if (sent.Item1)
+                db.Audit(user.UserId, "OtpResent", purpose + " OTP resent inside verified attempt");
+            return (sent.Item1, sent.Item2, attemptId);
         }
         // SignUp / PasswordReset with a supplied valid attempt: resend in it.
         if (!string.IsNullOrWhiteSpace(attemptId) &&

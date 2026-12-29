@@ -16,7 +16,7 @@ public static class Ui
         // already on a cached page must flip with the theme too.
         (string light, string dark) = kind switch
         {
-            StatusKind.Success => ("#1E6B2E", "#7BC47F"),
+            StatusKind.Success => ("#1E6B2E", "#87E59F"),
             StatusKind.Warning => ("#8A5F0E", "#F2C94C"),
             StatusKind.Error => ("#B3261E", "#F08A80"),
             _ => ("#5C5546", "#CFC8B8")

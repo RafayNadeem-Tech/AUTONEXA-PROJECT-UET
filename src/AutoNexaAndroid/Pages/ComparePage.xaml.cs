@@ -24,8 +24,8 @@ namespace AutoNexaAndroid.Pages
         private static (string Light, string Dark) CellBg(bool header, bool label, bool best)
         {
             if (best) return ("#E2F2E4", "#17351F");
-            if (header) return ("#F3E5AB", "#26221A");
-            if (label) return ("#F5F5F0", "#1A1C23");
+            if (header) return ("#F8F2E5", "#26221A");
+            if (label) return ("#FBF9F4", "#1D1D20");
             return ("#FFFFFF", "#0D0E12");
         }
 
@@ -44,8 +44,8 @@ namespace AutoNexaAndroid.Pages
                 Color.FromArgb(light), Color.FromArgb(dark));
             border.SetBinding(Border.StrokeProperty, new AppThemeBinding
             {
-                Light = new SolidColorBrush(Color.FromArgb("#E3D29A")),
-                Dark = new SolidColorBrush(Color.FromArgb("#3E4352"))
+                Light = new SolidColorBrush(Color.FromArgb("#DFD0B4")),
+                Dark = new SolidColorBrush(Color.FromArgb("#464442"))
             });
             return border;
         }
@@ -68,9 +68,9 @@ namespace AutoNexaAndroid.Pages
             };
             (string light, string dark) = ink switch
             {
-                Ink.Gold => ("#8A6D14", "#E8D4A2"),
-                Ink.Green => ("#1E6B2E", "#7BC47F"),
-                _ => ("#111111", "#EAECEF")
+                Ink.Gold => ("#88600D", "#E9C562"),
+                Ink.Green => ("#1E6B2E", "#87E59F"),
+                _ => ("#111111", "#FAF9F7")
             };
             label.SetAppThemeColor(Label.TextColorProperty,
                 Color.FromArgb(light), Color.FromArgb(dark));

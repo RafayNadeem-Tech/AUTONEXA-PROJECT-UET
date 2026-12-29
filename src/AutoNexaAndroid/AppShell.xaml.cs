@@ -51,10 +51,10 @@ namespace AutoNexaAndroid
         private void ApplyShellTheme()
         {
             bool dark = ThemeService.IsDark;
-            Color surface = Color.FromArgb(dark ? "#1A1C23" : "#FFFFFF");
-            Color text = Color.FromArgb(dark ? "#EAECEF" : "#111111");
-            Color accent = Color.FromArgb(dark ? "#E8D4A2" : "#8A6D14");
-            Color muted = Color.FromArgb(dark ? "#A9ADB8" : "#2D2D2D");
+            Color surface = Color.FromArgb(dark ? "#1D1D20" : "#FFFFFF");
+            Color text = Color.FromArgb(dark ? "#FAF9F7" : "#111111");
+            Color accent = Color.FromArgb(dark ? "#E9C562" : "#88600D");
+            Color muted = Color.FromArgb(dark ? "#C0BDB8" : "#2D2D2D");
             SetValue(Shell.BackgroundColorProperty, surface);
             SetValue(Shell.TitleColorProperty, text);
             SetValue(Shell.ForegroundColorProperty, accent);

@@ -53,12 +53,17 @@ namespace AutoNexaAndroid.Pages
         private async void OnVerifyClicked(object sender, EventArgs e)
         {
             string otp = OtpCode();
-            VerifyButton.IsEnabled = false; LoadingIndicator.IsRunning = true; LoadingIndicator.IsVisible = true;
+            if (otp.Length != 6 || !otp.All(char.IsAsciiDigit))
+            {
+                Ui.SetStatus(StatusLabel, "Enter all six digits.", StatusKind.Error);
+                return;
+            }
+            ResendButton.IsEnabled = VerifyButton.IsEnabled = false; LoadingIndicator.IsRunning = true; LoadingIndicator.IsVisible = true;
             if (purpose == "Login")
             {
                 var (ok, message, data) = await ApiClient.Post<MessageDto>(
                     "api/auth/login-otp", new { email, otp, attemptId });
-                VerifyButton.IsEnabled = true; LoadingIndicator.IsRunning = false; LoadingIndicator.IsVisible = false;
+                ResendButton.IsEnabled = VerifyButton.IsEnabled = true; LoadingIndicator.IsRunning = false; LoadingIndicator.IsVisible = false;
                 Ui.SetStatus(StatusLabel, message, ok ? StatusKind.Success : StatusKind.Error);
                 if (ok && data != null && data.Token != null)
                 {
@@ -70,7 +75,7 @@ namespace AutoNexaAndroid.Pages
             {
                 var (ok, message, _) = await ApiClient.Post<MessageDto>(
                     "api/auth/verify-otp", new { email, otp, attemptId });
-                VerifyButton.IsEnabled = true; LoadingIndicator.IsRunning = false; LoadingIndicator.IsVisible = false;
+                ResendButton.IsEnabled = VerifyButton.IsEnabled = true; LoadingIndicator.IsRunning = false; LoadingIndicator.IsVisible = false;
                 Ui.SetStatus(StatusLabel, message, ok ? StatusKind.Success : StatusKind.Error);
                 if (ok)
                 {
@@ -82,9 +87,11 @@ namespace AutoNexaAndroid.Pages
 
         private async void OnResendClicked(object sender, EventArgs e)
         {
+            ResendButton.IsEnabled = VerifyButton.IsEnabled = false;
             Ui.SetStatus(StatusLabel, "Sending new OTP email...");
             var (ok, message, data) = await ApiClient.Post<MessageDto>(
                 "api/auth/resend-otp", new { email, purpose, attemptId });
+            ResendButton.IsEnabled = VerifyButton.IsEnabled = true;
             if (ok && data != null && !string.IsNullOrWhiteSpace(data.AttemptId))
                 attemptId = data.AttemptId;
             Ui.SetStatus(StatusLabel, message, ok ? StatusKind.Success : StatusKind.Error);

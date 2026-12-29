@@ -14,7 +14,7 @@
             <ActivityIndicator x:Name="LoadingIndicator" IsRunning="False" IsVisible="False" />
             <Label x:Name="StatusLabel" Text="" IsVisible="False" />
             <Button x:Name="VerifyButton" Text="Verify OTP" Clicked="OnVerifyClicked" />
-            <Button Text="Resend OTP" Style="{StaticResource SecondaryButton}" Clicked="OnResendClicked" />
+            <Button x:Name="ResendButton" Text="Resend OTP" Style="{StaticResource SecondaryButton}" Clicked="OnResendClicked" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

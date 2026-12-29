@@ -23,8 +23,8 @@ public static class Motion
         page.Opacity = 0;
         page.TranslationY = 14;
         await Task.WhenAll(
-            page.FadeTo(1, 220, Easing.CubicOut),
-            page.TranslateTo(0, 0, 220, Easing.CubicOut));
+            page.FadeToAsync(1, 220, Easing.CubicOut),
+            page.TranslateToAsync(0, 0, 220, Easing.CubicOut));
     }
 
     // Card entrance (first load only; caller guards recycled cells).
@@ -34,8 +34,8 @@ public static class Motion
         card.Opacity = 0;
         card.TranslationY = 16;
         await Task.WhenAll(
-            card.FadeTo(1, 260, Easing.CubicOut),
-            card.TranslateTo(0, 0, 260, Easing.CubicOut));
+            card.FadeToAsync(1, 260, Easing.CubicOut),
+            card.TranslateToAsync(0, 0, 260, Easing.CubicOut));
     }
 
     // Smooth collapsing header: fade out, then hide (no layout thrash).
@@ -53,12 +53,12 @@ public static class Motion
             if (view.IsVisible && view.Opacity > 0.9) return;
             view.Opacity = 0;
             view.IsVisible = true;
-            await view.FadeTo(1, 180, Easing.CubicOut);
+            await view.FadeToAsync(1, 180, Easing.CubicOut);
         }
         else
         {
             if (!view.IsVisible) return;
-            await view.FadeTo(0, 150, Easing.CubicIn);
+            await view.FadeToAsync(0, 150, Easing.CubicIn);
             view.IsVisible = false;
             view.Opacity = 1;
         }
@@ -80,9 +80,9 @@ public static class Motion
         if (ReducedMotion || box == null) return;
         while (box.IsVisible && box.Handler != null)
         {
-            await box.FadeTo(0.45, 650, Easing.SinInOut);
+            await box.FadeToAsync(0.45, 650, Easing.SinInOut);
             if (!box.IsVisible || box.Handler == null) break;
-            await box.FadeTo(1, 650, Easing.SinInOut);
+            await box.FadeToAsync(1, 650, Easing.SinInOut);
         }
         box.Opacity = 1;
     }

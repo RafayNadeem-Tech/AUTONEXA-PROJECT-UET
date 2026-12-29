@@ -12,8 +12,11 @@ uploads/
 *.jks
 .env
 appsettings.Production.json
+src/AutoNexaBackend/appsettings.json
+data/
 # Local tools
 .vs/
 .autonexa-pepper
 *.db-journal
 test-results/
+demo/data3306/

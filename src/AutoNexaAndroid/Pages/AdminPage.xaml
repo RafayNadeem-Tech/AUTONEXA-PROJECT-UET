@@ -6,11 +6,11 @@
         <ScrollView>
             <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="6">
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                    <Image Grid.Column="0" Source="{AppThemeBinding Light=logo_symbol_light.png, Dark=logo_symbol_dark2.png}" HeightRequest="64" WidthRequest="64" Aspect="AspectFit"
+                    <Image Grid.Column="0" Source="{AppThemeBinding Light=apex_day.png, Dark=apex_night.png}" HeightRequest="64" WidthRequest="64" Aspect="AspectFit"
                            SemanticProperties.Description="AutoNexa logo" />
                     <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
                         <Label Text="Admin Dashboard" Style="{StaticResource TitleLabel}" />
-                        <Label Text="Only Admin. Open one section at a time." Style="{StaticResource MutedLabel}" />
+                        <Label Text="Platform overview" Style="{StaticResource MutedLabel}" />
                     </VerticalStackLayout>
                 </Grid>
                 <ActivityIndicator x:Name="LoadingIndicator" IsRunning="False" IsVisible="False" />

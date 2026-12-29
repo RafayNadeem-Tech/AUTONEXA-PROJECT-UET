@@ -47,7 +47,7 @@ public static class PasswordUi
             rules.Select(r => (r.Ok ? "[OK]  " : "[  ]  ") + r.Text));
         if (passed == rules.Length)
             checklist.SetAppThemeColor(Label.TextColorProperty,
-                Color.FromArgb("#1E6B2E"), Color.FromArgb("#7BC47F"));
+                Color.FromArgb("#1E6B2E"), Color.FromArgb("#87E59F"));
         else
             checklist.SetAppThemeColor(Label.TextColorProperty,
                 Color.FromArgb("#5C5546"), Color.FromArgb("#CFC8B8"));

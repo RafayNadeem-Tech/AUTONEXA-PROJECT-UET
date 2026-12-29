@@ -1,24 +1,30 @@
-# AutoNexa backend starter (C#/.NET + MySQL). Run from project folder:
-#   powershell -ExecutionPolicy Bypass -File .\1-START-BACKEND.ps1
-# MySQL must already be running (service MySQL80) and the schema must
-# already be run once in Workbench (database\autonexa_mysql_schema.sql).
-# Passwords are typed at prompts on this laptop ONLY. Never edit them
-# into this file, never screenshot them, never send them in chat.
-$env:Path = "D:\AutoNexa-Dev\dotnet;$env:Path"
-$env:AUTONEXA_UPLOAD_DIR = "$PWD\uploads"
-$env:AUTONEXA_URLS = "http://0.0.0.0:5080"
-$mysqlPassword = Read-Host "Type the autonexa_app MySQL password"
-$env:AUTONEXA_MYSQL_CONNECTION = "Server=127.0.0.1;Port=3306;Database=autonexa;User ID=autonexa_app;Password=$mysqlPassword;AllowPublicKeyRetrieval=True"
-Remove-Variable mysqlPassword
-$env:AUTONEXA_SMTP_HOST = "smtp.gmail.com"
-$env:AUTONEXA_SMTP_PORT = "587"
-$env:AUTONEXA_SMTP_USER = "autonexa.official.pk@gmail.com"
-$env:AUTONEXA_SMTP_FROM = "autonexa.official.pk@gmail.com"
-$env:AUTONEXA_SMTP_SSL = "true"
-$env:AUTONEXA_SMTP_PASSWORD = Read-Host "Paste the 16-letter Gmail App Password (no spaces)"
-Write-Host "App Password length:" $env:AUTONEXA_SMTP_PASSWORD.Length
-if ($env:AUTONEXA_SMTP_PASSWORD.Length -ne 16) { Write-Host "STOP: App Password must be 16 characters."; pause; exit }
-Write-Host "Backend: http://0.0.0.0:5080  MySQL: 127.0.0.1:3306/autonexa (backend only)"
-Write-Host "Wi-Fi demo: ipconfig IPv4 -> phone browser http://<laptop-IP>:5080/api/health"
-dotnet run --project src\AutoNexaBackend
-pause
+# Start the local demo server with the existing MySQL schema.
+$ErrorActionPreference = 'Stop'
+function Read-PrivateValue([string]$prompt) {
+    $secret = Read-Host $prompt -AsSecureString
+    return [System.Net.NetworkCredential]::new('', $secret).Password
+}
+$previousDb = $env:AUTONEXA_MYSQL_CONNECTION
+$previousMail = $env:AUTONEXA_SMTP_PASSWORD
+try {
+    if (!$env:AUTONEXA_UPLOAD_DIR) { $env:AUTONEXA_UPLOAD_DIR = "$PSScriptRoot\uploads" }
+    if (!$env:AUTONEXA_URLS) { $env:AUTONEXA_URLS = 'http://0.0.0.0:5080' }
+    if (!$previousDb) {
+        $db = New-Object System.Data.Common.DbConnectionStringBuilder
+        $db.ConnectionString = 'Server=127.0.0.1;Port=3306;Database=autonexa;User ID=autonexa_app;AllowPublicKeyRetrieval=True'
+        $db['Password'] = Read-PrivateValue 'MySQL password for autonexa_app'
+        $env:AUTONEXA_MYSQL_CONNECTION = $db.ConnectionString
+        $db.Clear()
+    }
+    if (!$env:AUTONEXA_SMTP_HOST) { $env:AUTONEXA_SMTP_HOST = 'smtp.gmail.com' }
+    if (!$env:AUTONEXA_SMTP_PORT) { $env:AUTONEXA_SMTP_PORT = '587' }
+    if (!$env:AUTONEXA_SMTP_USER) { $env:AUTONEXA_SMTP_USER = Read-Host 'Email address for sending OTPs' }
+    if (!$env:AUTONEXA_SMTP_FROM) { $env:AUTONEXA_SMTP_FROM = $env:AUTONEXA_SMTP_USER }
+    if (!$env:AUTONEXA_SMTP_SSL) { $env:AUTONEXA_SMTP_SSL = 'true' }
+    if (!$previousMail) { $env:AUTONEXA_SMTP_PASSWORD = Read-PrivateValue 'SMTP app password' }
+    dotnet run --project "$PSScriptRoot\src\AutoNexaBackend" -- @args
+    if ($LASTEXITCODE -ne 0) { throw 'Backend command failed. See the error above.' }
+} finally {
+    $env:AUTONEXA_MYSQL_CONNECTION = $previousDb
+    $env:AUTONEXA_SMTP_PASSWORD = $previousMail
+}

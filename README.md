@@ -25,19 +25,21 @@ the proof before any receipt is issued.
 > from code alone. Old embedded-database users/data do **not** move into MySQL
 > automatically: create the Admin again from the terminal (step 3).
 
+For a disposable test account, sample car photos and open groups, see the [local showroom walkthrough](demo/README.md).
+
 ## What you need on the laptop
 
-- Project at `D:\AutoNexa_AndroidApp_v4`, .NET SDK at `D:\AutoNexa-Dev\dotnet`
-  with MAUI Android workload, Android SDK on D drive.
+- .NET 11 SDK on PATH, MAUI Android workload, JDK 21 and Android SDK. Set ANDROID_HOME to the SDK folder.
+- Extract the source to a short path and open PowerShell in the folder containing AutoNexaAndroid.sln.
 - MySQL Server 8.0 + Workbench (service `MySQL80` running).
-- Huawei phone (USB debugging for install; Wi-Fi for no-wire use after).
+- Android phone (USB debugging for install; Wi-Fi for no-wire use after).
 - Project Gmail `autonexa.official.pk@gmail.com` with a Gmail App Password.
   Never put any password in code, zip, Git, screenshots or chat.
 
 ## 1. Create the MySQL database (Workbench, once)
 
 1. Open MySQL Workbench, connect as root (password typed on laptop only).
-2. File > Open SQL Script > `D:\AutoNexa_AndroidApp_v4\database\autonexa_mysql_schema.sql`
+2. File > Open SQL Script > `.\database\autonexa_mysql_schema.sql`
    > Execute. This creates database `autonexa`, 32 tables (16 proposal +
    16 extra app tables) and 9 sample seed cars. Safe to run again.
 3. Create the app user: in the schema file, uncomment the 3 `autonexa_app`
@@ -60,12 +62,11 @@ Full `mysql.exe` path (it is not in PATH):
 
 ## 2. Set backend environment variables (ONE PowerShell window)
 
-Open PowerShell in `D:\AutoNexa_AndroidApp_v4`. Use the SAME window for
+Open PowerShell in `.`. Use the SAME window for
 Admin creation and backend run. Variables die when the window closes.
 Passwords are typed/pasted at prompts on the laptop only — never screenshot.
 
 ```powershell
-$env:Path = "D:\AutoNexa-Dev\dotnet;$env:Path"
 $env:AUTONEXA_UPLOAD_DIR = "$PWD\uploads"
 $env:AUTONEXA_URLS = "http://0.0.0.0:5080"
 $mysqlPassword = Read-Host "Type the autonexa_app MySQL password"
@@ -155,38 +156,15 @@ New-NetFirewallRule -DisplayName "AutoNexa Backend 5080 (Private)" -Direction In
    **Save + Test Server**. Must say Connected. Then login + OTP.
    The IP is saved on the phone. Only private LAN IPs are accepted.
 
-## 5B. USB cable (install + fallback)
+## 5B. USB connection
 
-Huawei: Settings > About phone > tap Build number 7 times >
-System > Developer options > USB debugging ON. Cable, tap Allow.
-Second PowerShell window (script `2-CONNECT-PHONE.ps1` finds adb):
+Enable USB debugging and authorize the laptop. Run `.\2-CONNECT-PHONE.ps1` after reconnecting the cable, then select USB on the login screen.
 
-```powershell
-& "D:\AutoNexa-Dev\Android\Sdk\platform-tools\adb.exe" devices
-& "D:\AutoNexa-Dev\Android\Sdk\platform-tools\adb.exe" reverse tcp:5080 tcp:5080
-```
+## 6. Debug build and installation
 
-`devices` must show serial + `device`, not `unauthorized`. In the app tap
-**Use USB (localhost)**. Run `adb reverse` again after every reconnect.
+Run `dotnet build AutoNexaAndroid.sln` to build both projects. To build, install, forward port 5080 and open the app on one authorized device, run `.\3-BUILD-INSTALL-APP.ps1`. If you already have the signed Debug APK, install it directly and use step 5A or 5B.
 
-## 6. Build and install Debug APK (second window)
-
-```powershell
-$env:Path = "D:\AutoNexa-Dev\dotnet;$env:Path"
-$env:ANDROID_HOME = "D:\AutoNexa-Dev\Android\Sdk"
-dotnet build src\AutoNexaAndroid\AutoNexaAndroid.csproj -c Debug -f net11.0-android -p:AndroidPackageFormat=apk -p:EmbedAssembliesIntoApk=true -p:AndroidUseSharedRuntime=false -p:AndroidSdkDirectory="D:\AutoNexa-Dev\Android\Sdk"
-$apk = Get-ChildItem src\AutoNexaAndroid\bin\Debug\net11.0-android -Recurse -Filter *.apk | Select-Object -First 1 -ExpandProperty FullName
-& "D:\AutoNexa-Dev\Android\Sdk\platform-tools\adb.exe" install -r -d $apk
-& "D:\AutoNexa-Dev\Android\Sdk\platform-tools\adb.exe" reverse tcp:5080 tcp:5080
-& "D:\AutoNexa-Dev\Android\Sdk\platform-tools\adb.exe" shell monkey -p com.autonexa.app -c android.intent.category.LAUNCHER 1
-```
-
-Adjust the Android SDK path if yours differs (`3-BUILD-INSTALL-APP.ps1`
-searches D/E drives). Then Wi-Fi (5A) or USB (5B), login Admin + OTP.
-First jobs: Profile > Admin > Send Test Email; Cars & Deals > Add Car +
-Pictures; Create Deal; Money view proof before Verify. Watch Workbench:
-`SELECT` Users/Vehicles/GroupDeals/Bookings rows appear live
-(`database\autonexa_demo_queries.sql`).
+For routine server startup after database setup, run `.\1-START-BACKEND.ps1`. It accepts existing environment settings and prompts for missing credentials. When moving an existing database, keep its original pepper and uploads. Point AUTONEXA_DATA_DIR at the original folder containing .autonexa-pepper or use the original AUTONEXA_HASH_PEPPER environment secret.
 
 ## Money rule (important)
 
@@ -208,18 +186,9 @@ public ingress, `AUTONEXA_ENVIRONMENT=Production`, `AllowedHosts` = real
 domain, trusted-proxy list exact. Production refuses unsafe config.
 See docs/BACKEND_DEPLOYMENT.md and docs/SECURITY_FIXES.md.
 
-## Tests
+## Device checks
 
-Backend tests use a throwaway MySQL database (never the real `autonexa`):
-set `AUTONEXA_TEST_MYSQL_*` if your test MySQL is not localhost root.
-
-```powershell
-dotnet build src\AutoNexaBackend\AutoNexaBackend.csproj -c Debug
-python tests\api_tests.py
-python tests\security_regression_tests.py
-python tests\theme_static_audit.py
-python tests\mysql_wifi_static_audit.py
-```
+Switch from Light to Dark and back. Check the login emblem, deal cards and profile. With the backend connected, verify a buyer login, resend after the 60-second cooldown, and check that cars and group prices match the database.
 
 ## Project folders
 
@@ -227,11 +196,10 @@ python tests\mysql_wifi_static_audit.py
 - `src\AutoNexaBackend` - C#/.NET ASP.NET Core API + MySQL (DatabaseHelper).
 - `database` - MySQL schema + teacher demo queries.
 - `brand` - Golden Apex logo kit. `docs` - deployment/publish/store.
-- `tests` - API, security, theme and MySQL/Wi-Fi audits.
 
 ## Not live until Rafay connects/verifies
 
 HTTPS hosting/domain, Gmail App Password, legal/trademark checks,
 Firebase push, payment gateway, SMS, NADRA CNIC verification, dealer
 contracts, real car prices/pictures, public support email/website,
-and phone proof of this MySQL + Wi-Fi build on the Huawei.
+and phone proof of this MySQL + Wi-Fi build on an Android phone.

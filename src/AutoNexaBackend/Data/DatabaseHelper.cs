@@ -982,7 +982,7 @@ UPDATE Payments p
                 using var r = cmd.ExecuteReader();
                 if (!r.Read()) return "NOT_FOUND";
                 otpId = I(r, 0); savedHash = S(r, 1);
-                expiry = DateTime.Parse(S(r, 2)); attempts = I(r, 3);
+                expiry = ParseUtc(S(r, 2)); attempts = I(r, 3);
             }
             if (DateTime.UtcNow > expiry) return "EXPIRED";
             if (attempts >= 3) return "TOO_MANY";
@@ -1632,7 +1632,7 @@ UPDATE Payments p
         cmd.CommandText = "SELECT CreatedTime FROM OtpCodes WHERE UserId=@id AND Purpose=@p ORDER BY OtpId DESC LIMIT 1";
         Add(cmd, "@id", userId); Add(cmd, "@p", purpose);
         var v = cmd.ExecuteScalar() as string;
-        return v == null ? null : DateTime.Parse(v);
+        return v == null ? null : ParseUtc(v);
     }
 
     public (int FailedCount, DateTime? LockedUntil) GetLockout(int userId)
@@ -1642,7 +1642,7 @@ UPDATE Payments p
         Add(cmd, "@id", userId);
         using var r = cmd.ExecuteReader();
         if (!r.Read()) return (0, null);
-        return (I(r, 0), r.IsDBNull(1) ? null : DateTime.Parse(S(r, 1)));
+        return (I(r, 0), r.IsDBNull(1) ? null : ParseUtc(S(r, 1)));
     }
 
     public void RecordFailedLogin(int userId)
@@ -1684,9 +1684,9 @@ UPDATE Payments p
         {
             if (!r.Read()) return null;
             user = ReadUser(r);
-            expiry = DateTime.Parse(S(r, 13)); created = S(r, 14);
+            expiry = ParseUtc(S(r, 13)); created = S(r, 14);
         }
-        DateTime absoluteCap = (created == "" ? DateTime.UtcNow : DateTime.Parse(created)).AddDays(7);
+        DateTime absoluteCap = (created == "" ? DateTime.UtcNow : ParseUtc(created)).AddDays(7);
         if (expiry < DateTime.UtcNow.AddHours(12) && DateTime.UtcNow < absoluteCap)
         {
             DateTime renewed = DateTime.UtcNow.AddHours(24);

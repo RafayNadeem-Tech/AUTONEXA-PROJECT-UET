@@ -10,6 +10,12 @@ namespace AutoNexaBackend.Data;
 // cancellation requests after price lock (H5), refund re-request (M2).
 public partial class DatabaseHelper
 {
+    // Database timestamps are ISO 8601 UTC strings. Keep arithmetic with
+    // UtcNow independent of the server's local time zone.
+    internal static DateTime ParseUtc(string timestamp) =>
+        DateTimeOffset.Parse(timestamp, System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.AssumeUniversal).UtcDateTime;
+
     // ---------- Auth attempts: OTP is bound to one verified step ----------
     // Login attempt is created ONLY after the password check passes.
     // The phone receives a random attempt id; the database stores only
@@ -64,7 +70,7 @@ public partial class DatabaseHelper
                 "SELECT COALESCE((SELECT ResendCount FROM AuthAttempts WHERE AttemptHash=@h),99)",
                 ("@h", hash));
             if (lastSent == "" || resends >= 5) return (false, 60);
-            double waited = (DateTime.UtcNow - DateTime.Parse(lastSent)).TotalSeconds;
+            double waited = (DateTime.UtcNow - ParseUtc(lastSent)).TotalSeconds;
             if (waited < 60) return (false, 60 - (int)waited);
             Exec(c, tx, @"UPDATE AuthAttempts SET LastSentTime=@now,ResendCount=ResendCount+1,
                     ExpiryTime=@e WHERE AttemptHash=@h",
@@ -93,7 +99,7 @@ public partial class DatabaseHelper
         string until = Convert.ToString(ScalarTextSingle(
             "SELECT COALESCE(LockedUntil,'') FROM LoginFailures WHERE UserId=@u AND IpHash=@ip",
             ("@u", userId), ("@ip", ipHash)) ?? "");
-        return until != "" && DateTime.Parse(until) > DateTime.UtcNow;
+        return until != "" && ParseUtc(until) > DateTime.UtcNow;
     }
 
     private object ScalarTextSingle(string sql, params (string, object?)[] p)
