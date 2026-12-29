@@ -69,7 +69,7 @@ public class AuthService
         // No account/CNIC enumeration (M3): same reply + a random attempt
         // id whether the email/CNIC is new, taken, or squatted. Unverified
         // squatters expire after 72 hours and release both.
-        const string generic = "If this email can be registered, an OTP has been sent to it. " +
+        const string generic = "Check your email for the signup code. If it does not arrive, try Resend OTP. " +
             "Enter the OTP to activate your account. If you already have an account, please login.";
         string fakeAttempt = PasswordHasher.NewSessionToken();
         db.ExpireUnverifiedUsers();
@@ -143,7 +143,7 @@ public class AuthService
     public (bool Ok, string Message, string AttemptId) ResendOtp(
         string emailAddress, string purpose, string attemptId = null)
     {
-        const string generic = "If an account needs an OTP, a new OTP has been sent to that email.";
+        const string generic = "Check your inbox and spam folder for a new code. If needed, wait a minute before retrying.";
         string fakeAttempt = PasswordHasher.NewSessionToken();
         var user = db.GetUserByEmail(emailAddress ?? "");
         if (user == null || !user.IsActive) return (true, generic, fakeAttempt);

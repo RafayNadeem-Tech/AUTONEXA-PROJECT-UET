@@ -41,7 +41,13 @@ public class BookingDto : DtoBase
         "TokenPending" or "RefundRequested" or "RefundApproved" => Yellow,
         "Cancelled" => Red, _ => Gold
     };
+    public string ProofStatus { get; set; }
+    private bool NeedsProof => Status != "Cancelled" &&
+        (TokenStatus == "TokenPending" || Status == "PayOrderPending");
+    public bool CanUpload => NeedsProof && ProofStatus != "Pending";
     public string NextStepText => Status == "Cancelled" ? "No next step. Booking cancelled."
+        : NeedsProof && ProofStatus == "Pending" ? "Proof received. Waiting for admin review."
+        : NeedsProof && ProofStatus == "Rejected" ? "Proof rejected. Upload a corrected copy."
         : TokenStatus == "TokenPending" ? "Next: pay token by bank transfer, then upload proof."
         : TokenStatus == "Held" && Status != "Confirmed" && Status != "PayOrderPending"
             ? "Next: wait for price lock, then record pay order."

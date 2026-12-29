@@ -13,8 +13,9 @@ public class PaymentProofDto : DtoBase
     public int SizeBytes { get; set; } public string Purpose { get; set; }
     public int? PaymentId { get; set; } public decimal ExpectedAmount { get; set; }
     public string DuplicateWarning { get; set; }
+    public bool CanReview => Status == "Pending";
     public string DetailText => "Proof #" + ProofId + "  |  Booking #" + BookingId +
-        "  |  " + Purpose + "  |  " + FileName + "  |  " + (SizeBytes / 1024) + " KB";
+        "  |  " + Purpose + "  |  " + FileName + "  |  " + (SizeBytes < 1024 ? SizeBytes + " bytes" : (SizeBytes / 1024.0).ToString("0.#") + " KB");
     public string StatusText => "Status: " + Status +
         (string.IsNullOrWhiteSpace(UserName) ? "" : "  |  " + UserName) +
         (ExpectedAmount > 0 ? "  |  Expected PKR " + ExpectedAmount.ToString("N0") : "") +

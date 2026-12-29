@@ -30,20 +30,21 @@ namespace AutoNexaAndroid.Pages
             LoadingIndicator.IsRunning = LoadingIndicator.IsVisible = false;
             PullRefresh.IsRefreshing = false;
             myCars.Clear(); deals.Clear(); quotes.Clear(); bookings.Clear();
-            var (_, _, myCarData) = myCarsTask.Result;
+            var (carsOk, carsMessage, myCarData) = myCarsTask.Result;
             if (myCarData != null) foreach (var car in myCarData) myCars.Add(car);
             var (ok, message, dealData) = dealsTask.Result;
             if (dealData != null)
                 foreach (var deal in dealData.Where(d => d.Status == "Open")) deals.Add(deal);
-            var (_, _, quoteData) = quotesTask.Result;
+            var (quotesOk, quotesMessage, quoteData) = quotesTask.Result;
             if (quoteData != null) foreach (var quote in quoteData) quotes.Add(quote);
-            var (_, _, bookingData) = bookingsTask.Result;
+            var (bookingsOk, bookingsMessage, bookingData) = bookingsTask.Result;
             if (bookingData != null) foreach (var booking in bookingData) bookings.Add(booking);
             MyCarsList.HeightRequest = Math.Max(60, myCars.Count * 360);
             DealsList.HeightRequest = deals.Count * 300;
             QuotesList.HeightRequest = quotes.Count * 170;
             BookingsList.HeightRequest = bookings.Count * 90;
-            Ui.SetStatus(StatusLabel, ok ? "" : message, StatusKind.Error);
+            Ui.SetStatus(StatusLabel, !ok ? message : !carsOk ? carsMessage :
+                !quotesOk ? quotesMessage : !bookingsOk ? bookingsMessage : "", StatusKind.Error);
         }
         private async void OnQuoteClicked(object sender, EventArgs e)
         {

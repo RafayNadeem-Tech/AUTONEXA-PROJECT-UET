@@ -41,7 +41,7 @@ _ = Task.Run(async () => {
                     var code=Regex.Match(line,@"Your AutoNexa OTP code is: (\d{6})");
                     if (code.Success) {
                         File.WriteAllText(Path.Combine(home,"inbox.txt"),code.Groups[1].Value);
-                        Console.WriteLine("New test message. Open demo/data/inbox.txt on this computer.");
+                        Console.WriteLine("New test message. Open demo/data3306/inbox.txt on this computer.");
                     }
                     continue;
                 }

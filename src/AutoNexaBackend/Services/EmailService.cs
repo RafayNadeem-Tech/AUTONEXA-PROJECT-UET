@@ -78,7 +78,11 @@ public class EmailService
                 "OTP will probably fail. Paste the 16-letter App Password with no " +
                 "spaces in the SAME PowerShell window that runs the backend.");
         smtp.Timeout = 20000;
-        try { smtp.Send(message); }
+        try
+        {
+            smtp.Send(message);
+            Console.WriteLine("[Email] SMTP server accepted the message. Inbox delivery is not confirmed.");
+        }
         catch (Exception ex)
         {
             Console.WriteLine("[Email] SMTP send failed to " + host + ":" + port +

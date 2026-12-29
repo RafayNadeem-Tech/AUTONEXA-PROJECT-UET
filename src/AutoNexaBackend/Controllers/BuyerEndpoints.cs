@@ -32,7 +32,7 @@ public static class BuyerEndpoints
             {
                 bookingId = b.BookingId, dealId = b.DealId, carName = b.CarName,
                 bookingDate = b.BookingDate, status = b.Status,
-                tokenAmount = b.TokenAmount, tokenStatus = b.TokenStatus, deliveryStage = b.DeliveryStage
+                tokenAmount = b.TokenAmount, tokenStatus = b.TokenStatus, deliveryStage = b.DeliveryStage, proofStatus = b.ProofStatus
             }));
         });
 

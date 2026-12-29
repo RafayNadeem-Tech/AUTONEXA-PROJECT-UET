@@ -1302,14 +1302,17 @@ UPDATE Payments p
             ("@b", buyerId), ("@d", dealId)) > 0;
 
     private const string BookingSelect = @"SELECT b.BookingId,b.BuyerId,u.FullName,b.DealId,CONCAT(v.Make,' ',v.Model),
-        b.BookingDate,b.Status,COALESCE(t.Amount,0),COALESCE(t.Status,''),COALESCE(t.TokenId,0),b.DeliveryStage
+        b.BookingDate,b.Status,COALESCE(t.Amount,0),COALESCE(t.Status,''),COALESCE(t.TokenId,0),b.DeliveryStage,
+        COALESCE((SELECT p.Status FROM PaymentProofs p
+            WHERE p.BookingId=b.BookingId AND p.Purpose=IF(b.Status='PayOrderPending','PayOrder','Token')
+            ORDER BY (p.Status='Pending') DESC, p.ProofId DESC LIMIT 1),'')
         FROM Bookings b JOIN Users u ON u.UserId=b.BuyerId
         JOIN GroupDeals d ON d.DealId=b.DealId JOIN Vehicles v ON v.VehicleId=d.VehicleId
         LEFT JOIN Tokens t ON t.BookingId=b.BookingId";
 
     private static BookingRow ReadBooking(MySqlDataReader r) => new(
         I(r, 0), I(r, 1), S(r, 2), I(r, 3), S(r, 4),
-        S(r, 5), S(r, 6), (decimal)D(r, 7), S(r, 8), I(r, 9), S(r, 10));
+        S(r, 5), S(r, 6), (decimal)D(r, 7), S(r, 8), I(r, 9), S(r, 10), S(r, 11));
 
     public List<BookingRow> ListBookingsForBuyer(int buyerId, int page = 1, int pageSize = 50)
     {

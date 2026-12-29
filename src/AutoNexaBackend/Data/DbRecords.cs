@@ -49,7 +49,7 @@ public record DealRow(int DealId, int VehicleId, string CarName, decimal BasePri
 
 public record BookingRow(int BookingId, int BuyerId, string BuyerName, int DealId, string CarName,
     string BookingDate, string Status, decimal TokenAmount, string TokenStatus, int TokenId,
-    string DeliveryStage = "Booked")
+    string DeliveryStage = "Booked", string ProofStatus = "")
 {
     public string TokenText => "Token PKR " + TokenAmount.ToString("N0") + "  |  Token: " + TokenStatus;
     public string StatusText => "Booking: " + Status + "  |  " + ShortDate(BookingDate);

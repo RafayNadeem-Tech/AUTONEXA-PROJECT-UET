@@ -26,8 +26,8 @@
                             <Label Text="{Binding StatusText}" TextColor="{Binding StatusColor}" />
                             <FlexLayout Wrap="Wrap" Direction="Row">
                                 <Button Text="View Proof" Style="{StaticResource SmallButton}" Margin="0,4,6,0" Clicked="OnViewProofClicked" />
-                                <Button Text="Verify" Style="{StaticResource SmallButton}" Margin="0,4,6,0" Clicked="OnVerifyProofClicked" />
-                                <Button Text="Reject" Style="{StaticResource SmallDangerButton}" Margin="0,4,6,0" Clicked="OnRejectProofClicked" />
+                                <Button Text="Verify" IsVisible="{Binding CanReview}" Style="{StaticResource SmallButton}" Margin="0,4,6,0" Clicked="OnVerifyProofClicked" />
+                                <Button Text="Reject" IsVisible="{Binding CanReview}" Style="{StaticResource SmallDangerButton}" Margin="0,4,6,0" Clicked="OnRejectProofClicked" />
                             </FlexLayout>
                         </VerticalStackLayout></Border>
                     </DataTemplate></CollectionView.ItemTemplate>

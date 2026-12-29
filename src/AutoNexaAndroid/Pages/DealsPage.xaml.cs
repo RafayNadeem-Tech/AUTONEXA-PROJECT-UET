@@ -38,8 +38,8 @@ namespace AutoNexaAndroid.Pages
                     Replace(cached);
                     Ui.SetStatus(StatusLabel, "Showing saved deals. Refreshing...");
                 }
-                await LoadAsync(reset: true);
             }
+            if (page == 1) await LoadAsync(reset: true);
         }
 
         private async Task LoadAsync(bool reset)

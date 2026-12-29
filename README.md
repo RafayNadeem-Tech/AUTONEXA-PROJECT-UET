@@ -160,6 +160,8 @@ New-NetFirewallRule -DisplayName "AutoNexa Backend 5080 (Private)" -Direction In
 
 Enable USB debugging and authorize the laptop. Run `.\2-CONNECT-PHONE.ps1` after reconnecting the cable, then select USB on the login screen.
 
+For the isolated MySQL demo, run `.-CONNECT-PHONE.ps1 -BackendPort 5091 -Watch` in a second PowerShell window. It reconnects the same authorized phone after a USB interruption and stops if you select another server. For the normal backend use port 5080. Use port 5092 only when a separate local backend is running there. Stop the watcher with Ctrl+C before shutting down the demo.
+
 ## 6. Debug build and installation
 
 Run `dotnet build AutoNexaAndroid.sln` to build both projects. To build, install, forward port 5080 and open the app on one authorized device, run `.\3-BUILD-INSTALL-APP.ps1`. If you already have the signed Debug APK, install it directly and use step 5A or 5B.
