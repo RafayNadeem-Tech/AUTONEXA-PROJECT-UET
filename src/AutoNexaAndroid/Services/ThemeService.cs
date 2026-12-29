@@ -12,7 +12,7 @@ public static class ThemeService
     public const string Light = "Light";
     public const string Dark = "Dark";
     private const string Key = "autonexa_theme_v2_white_golden";
-    public static string Current => Preferences.Get(Key, Light) == Dark ? Dark : Light;
+    public static string Current => Light;
     public static bool IsDark => Current == Dark;
     private static readonly ConditionalWeakTable<object, Action> Callbacks = new();
     private static readonly List<WeakReference<object>> Owners = new();
@@ -28,25 +28,15 @@ public static class ThemeService
         lock (Gate) { for (int i = Owners.Count - 1; i >= 0; i--) { if (Owners[i].TryGetTarget(out object owner) && Callbacks.TryGetValue(owner, out Action action)) actions.Add(action); else Owners.RemoveAt(i); } }
         foreach (Action action in actions) { try { action(); } catch { } }
     }
-    public static void ApplySaved() => Apply(Current);
-    public static void Apply(string choice, bool recreateRoot = false)
+    public static void ApplySaved()
     {
-        string safe = choice == Dark ? Dark : Light;
-        bool changed = Current != safe;
-        Preferences.Set(Key, safe);
+        Preferences.Remove(Key);
         if (Application.Current == null) return;
-        Application.Current.UserAppTheme = safe == Dark ? AppTheme.Dark : AppTheme.Light;
-        ApplyAndroidChrome(safe == Dark);
+        Application.Current.UserAppTheme = AppTheme.Light;
+        ApplyAndroidChrome(false);
         RaiseChanged();
-        if (recreateRoot && changed)
-        {
-            // Crash fix 25 Dec: recreating root inside Picker SelectedIndexChanged
-            // disconnects Picker handler while Android dialog click still runs
-            // (PlatformView cannot be null). Wait for dialog to close first.
-            _ = Task.Run(async () => { await Task.Delay(450); MainThread.BeginInvokeOnMainThread(App.RecreateRootForTheme); });
-        }
     }
-    public static Color PageBackground() => IsDark ? Color.FromArgb("#0D0E12") : Color.FromArgb("#FBF9F4");
+    public static Color PageBackground() => IsDark ? Color.FromArgb("#101614") : Color.FromArgb("#F8F8F4");
     public static void ForcePage(ContentPage page)
     {
         if (page == null) return;
@@ -54,7 +44,7 @@ public static class ThemeService
         if (page.Parent is NavigationPage nav) { var (bar, text) = NavBarColors(); nav.BarBackgroundColor = bar; nav.BarTextColor = text; }
         ApplyAndroidChrome(IsDark);
     }
-    public static (Color Bar, Color Text) NavBarColors() => IsDark ? (Color.FromArgb("#1D1D20"), Color.FromArgb("#FAF9F7")) : (Color.FromArgb("#FFFFFF"), Color.FromArgb("#111111"));
+    public static (Color Bar, Color Text) NavBarColors() => IsDark ? (Color.FromArgb("#1A2420"), Color.FromArgb("#F6F7F3")) : (Color.FromArgb("#FFFFFF"), Color.FromArgb("#191E1C"));
     public static void ApplyAndroidChrome(bool dark)
     {
 #if ANDROID
@@ -62,7 +52,7 @@ public static class ThemeService
         {
             AndroidX.AppCompat.App.AppCompatDelegate.DefaultNightMode = dark ? AndroidX.AppCompat.App.AppCompatDelegate.ModeNightYes : AndroidX.AppCompat.App.AppCompatDelegate.ModeNightNo;
             var activity = Platform.CurrentActivity; var window = activity?.Window; if (window == null) return;
-            var bar = Android.Graphics.Color.ParseColor(dark ? "#1D1D20" : "#FFFFFF");
+            var bar = Android.Graphics.Color.ParseColor(dark ? "#1A2420" : "#FFFFFF");
             if (!OperatingSystem.IsAndroidVersionAtLeast(35))
             {
                 window.SetStatusBarColor(bar);

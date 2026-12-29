@@ -10,28 +10,8 @@ namespace AutoNexaAndroid.Pages
             InitializeComponent(); Ui.ApplyLanguage(this);
             LanguagePicker.SelectedItem = LanguageService.Current;
             MotionSwitch.IsToggled = Motion.ReducedMotion;
-            RefreshThemeButtons();
-            ThemeService.RegisterWeak(this, RefreshThemeButtons);
             ready = true;
         }
-        private void RefreshThemeButtons()
-        {
-            bool dark = ThemeService.Current == ThemeService.Dark;
-            LightButton.Style = (Style)Application.Current.Resources[
-                dark ? "SecondaryButton" : "ChipSelectedButton"];
-            DarkButton.Style = (Style)Application.Current.Resources[
-                dark ? "ChipSelectedButton" : "SecondaryButton"];
-            LightButton.MinimumHeightRequest = 54;
-            DarkButton.MinimumHeightRequest = 54;
-        }
-        private void ApplyTheme(string choice)
-        {
-            ThemeService.Apply(choice, recreateRoot: true);
-            RefreshThemeButtons();
-            Ui.SetStatus(StatusLabel, "Theme: " + choice, StatusKind.Success);
-        }
-        private void OnLightClicked(object sender, EventArgs e) => ApplyTheme(ThemeService.Light);
-        private void OnDarkClicked(object sender, EventArgs e) => ApplyTheme(ThemeService.Dark);
         private void OnMotionToggled(object sender, ToggledEventArgs e)
         {
             if (!ready) return;

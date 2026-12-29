@@ -19,9 +19,7 @@ namespace AutoNexaAndroid.Pages
         {
             InitializeComponent(); Ui.ApplyLanguage(this);
             Title = LanguageService.T("Deals");
-            var firstName = ApiClient.CurrentUser?.FullName?.Trim().Split(' ')[0];
-            HeaderTitle.Text = LanguageService.Current == LanguageService.English && !string.IsNullOrWhiteSpace(firstName)
-                ? $"Assalam-o-Alaikum, {firstName}" : LanguageService.T("GroupDeals");
+            HeaderTitle.Text = LanguageService.IsUrdu ? LanguageService.T("GroupDeals") : "Group deals";
             SearchEntry.Placeholder = LanguageService.T("SearchDeals");
             DealsList.ItemsSource = deals;
         }
@@ -29,6 +27,7 @@ namespace AutoNexaAndroid.Pages
         protected override async void OnAppearing()
         {
             base.OnAppearing();
+            UnreadLabel.SetBinding(Label.TextProperty, new Binding(nameof(AppShell.Unread), source: Shell.Current));
             _ = AppShell.RefreshUnreadAsync();
             if (!loadedOnce)
             {
@@ -68,7 +67,7 @@ namespace AutoNexaAndroid.Pages
                 if (reset) Replace(data); else foreach (var deal in data) deals.Add(deal);
                 hasMore = data.Count >= 20;
                 if (reset) CacheService.Save("deals", deals.ToList());
-                ResultLabel.Text = deals.Count + " group deal(s)";
+                ResultLabel.Text = deals.Count + (deals.Count == 1 ? " group deal" : " group deals");
                 Ui.SetStatus(StatusLabel, "");
             }
             finally
@@ -82,7 +81,11 @@ namespace AutoNexaAndroid.Pages
         private void Replace(List<DealDto> data)
         {
             deals.Clear();
-            foreach (var deal in data) deals.Add(deal);
+            foreach (var deal in data)
+            {
+                deal.Featured = deals.Count == 0;
+                deals.Add(deal);
+            }
         }
 
         private void OnScrolled(object sender, ItemsViewScrolledEventArgs e)
@@ -103,12 +106,10 @@ namespace AutoNexaAndroid.Pages
 
         private async void OnSortClicked(object sender, EventArgs e)
         {
-            sort = (sender as Button)?.Text switch
-            {
-                "Closing soon" => "deadline",
-                "Seats left" => "seatsLeft",
-                _ => "savingDesc"
-            };
+            if (guard.IsBusy || sender is not Button option) return;
+            sort = (string)option.CommandParameter;
+            foreach (var chip in SortOptions.Children.OfType<Button>())
+                chip.Style = (Style)Application.Current.Resources[chip == option ? "ChipSelectedButton" : "ChipButton"];
             await LoadAsync(reset: true);
         }
 
@@ -139,8 +140,14 @@ namespace AutoNexaAndroid.Pages
                 await Navigation.PushAsync(new DealDetailPage(deal));
         }
 
-        private async void OnWishlistClicked(object sender, EventArgs e)
-            => await Navigation.PushAsync(new WishlistPage());
+        private async void OnAlertsClicked(object sender, EventArgs e)
+            => await Navigation.PushAsync(new NotificationsPage());
+        private void OnSearchClicked(object sender, EventArgs e)
+        {
+            SearchBox.IsVisible = !SearchBox.IsVisible;
+            if (SearchBox.IsVisible) SearchEntry.Focus();
+            else SearchEntry.Text = "";
+        }
         private async void OnSeeCarsClicked(object sender, EventArgs e)
         {
             if (Shell.Current != null) await Shell.Current.GoToAsync("//CarsPage");

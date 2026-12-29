@@ -59,6 +59,9 @@ public class CarDto : DtoBase
     }
     public string HeartText => IsFavourite ? "\u2665" : "\u2661";
     public string PictureUrl => Absolute(ImageUrl);
+    public string ModelName => (Make + " " + Model).Trim();
+    public string Overview => string.Join("  ·  ", new[] { Year.ToString(), Variant, EngineText, Transmission, FuelType }.Where(v => !string.IsNullOrWhiteSpace(v)));
+    public string ShortSaving => Saving > 0 ? "Save PKR " + Saving.ToString("N0") : SavingText;
     public string Title => (Make + " " + Model + " " + Variant).Trim();
     public string EngineText => EngineCapacityCc + " cc";
     public string SpecText => Year + "  |  " + EngineCapacityCc + "cc  |  " + Transmission +

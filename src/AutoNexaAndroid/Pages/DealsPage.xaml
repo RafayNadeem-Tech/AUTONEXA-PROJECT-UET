@@ -2,22 +2,31 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:models="clr-namespace:AutoNexaAndroid.Models"
-             x:Class="AutoNexaAndroid.Pages.DealsPage" Title="Deals">
+             x:Class="AutoNexaAndroid.Pages.DealsPage" Title="Deals" Shell.NavBarIsVisible="False">
     <Grid RowDefinitions="Auto,Auto,*">
-        <Grid x:Name="HeaderGrid" Grid.Row="0" Padding="16,8,16,4"
-              RowDefinitions="Auto,Auto">
-            <Label x:Name="HeaderTitle" Grid.Row="0" Text="Group Deals" FontSize="22" Margin="0,5,0,12"
-                   Style="{StaticResource TitleLabel}" />
-            <Border Style="{StaticResource InputBorder}" Grid.Row="1"><SearchBar x:Name="SearchEntry" Placeholder="Search car models or group deals..."
-                       TextChanged="OnSearchTextChanged" SemanticProperties.Description="Search deals" /></Border>
-        </Grid>
-        <VerticalStackLayout Grid.Row="1" Padding="16,0,16,4" Spacing="2">
+        <VerticalStackLayout x:Name="HeaderGrid" Padding="16,10,16,6" Spacing="8">
+            <Grid ColumnDefinitions="36,*,46,46" ColumnSpacing="4">
+                <Image Source="apex_day.png" HeightRequest="28" />
+                <Label Grid.Column="1" Text="AutoNexa" FontAttributes="Bold" FontSize="21" VerticalOptions="Center" />
+                <Button Grid.Column="2" ImageSource="icon_search_dark.png" Style="{StaticResource ShowroomCircle}"
+                        SemanticProperties.Description="Search deals" Clicked="OnSearchClicked" />
+                <Button Grid.Column="3" ImageSource="icon_alerts_dark.png" Style="{StaticResource ShowroomCircle}"
+                        SemanticProperties.Description="Alerts" Clicked="OnAlertsClicked" />
+                <Label Grid.Column="3" x:Name="UnreadLabel" FontSize="12" HorizontalOptions="End" VerticalOptions="Start"
+                       TextColor="#B42613" FontAttributes="Bold" InputTransparent="True" />
+            </Grid>
+            <Label x:Name="HeaderTitle" Style="{StaticResource ShowroomTitle}" />
+            <Border x:Name="SearchBox" IsVisible="False" Style="{StaticResource InputBorder}">
+                <SearchBar x:Name="SearchEntry" TextChanged="OnSearchTextChanged" SemanticProperties.Description="Search deals" />
+            </Border>
+        </VerticalStackLayout>
+        <VerticalStackLayout Grid.Row="1" Padding="16,0,16,8" Spacing="4">
             <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
-                <HorizontalStackLayout>
-                    <Button Text="Best saving" Style="{StaticResource ChipButton}" Clicked="OnSortClicked" />
-                    <Button Text="Closing soon" Style="{StaticResource ChipButton}" Clicked="OnSortClicked" />
-                    <Button Text="Seats left" Style="{StaticResource ChipButton}" Clicked="OnSortClicked" />
-                    <Button Text="Wishlist" Style="{StaticResource ChipButton}" Clicked="OnWishlistClicked" />
+                <HorizontalStackLayout x:Name="SortOptions" Spacing="6">
+                    <Button Text="Top savings" CommandParameter="savingDesc" Style="{StaticResource ChipSelectedButton}" Clicked="OnSortClicked" />
+                    <Button Text="Lowest price" CommandParameter="priceAsc" Style="{StaticResource ChipButton}" Clicked="OnSortClicked" />
+                    <Button Text="Seats left" CommandParameter="seatsLeft" Style="{StaticResource ChipButton}" Clicked="OnSortClicked" />
+                    <Button Text="Closing soon" CommandParameter="deadline" Style="{StaticResource ChipButton}" Clicked="OnSortClicked" />
                 </HorizontalStackLayout>
             </ScrollView>
             <Label x:Name="ResultLabel" Style="{StaticResource CaptionLabel}" />
@@ -45,41 +54,61 @@
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="models:DealDto">
                         <Border AutomationId="autonexa-card" Style="{StaticResource Card}" Padding="0" Margin="16,0,16,14">
-                            <VerticalStackLayout Spacing="0">
+                            <Grid>
+                            <Grid ColumnDefinitions="88,*,46" Padding="10" ColumnSpacing="10" IsVisible="{Binding Compact}">
+                                <Border StrokeThickness="0" StrokeShape="RoundRectangle 12">
+                                    <Image Source="{Binding PictureUrl}" HeightRequest="88" Aspect="AspectFill" />
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="3">
+                                    <Label Text="{Binding CarName}" FontAttributes="Bold" FontSize="15" />
+                                    <Label Text="{Binding GroupPriceOnlyText}" FontAttributes="Bold" FontSize="14" />
+                                    <Label Text="{Binding SavingOnlyText}" TextColor="{Binding SavingColor}" FontSize="12" />
+                                    <Label Text="{Binding JoinedText}" Style="{StaticResource CaptionLabel}" />
+                                    <Label Text="{Binding StatusText}" Style="{StaticResource CaptionLabel}" />
+                                </VerticalStackLayout>
+                                <Button Grid.Column="2" Text="{Binding HeartText}" Style="{StaticResource ShowroomCircle}"
+                                        Clicked="OnHeartClicked" SemanticProperties.Description="Save deal" />
+                            </Grid>
+                            <VerticalStackLayout Spacing="0" IsVisible="{Binding Featured}">
                                 <Grid>
-                                    <Image Source="{Binding PictureUrl}" HeightRequest="240" Aspect="AspectFill"
+                                    <Image Source="{Binding PictureUrl}" HeightRequest="172" Aspect="AspectFill"
                                            SemanticProperties.Description="{Binding CarName}" />
                                     <Button Text="{Binding HeartText}" Style="{StaticResource HeartOverlayButton}" Clicked="OnHeartClicked"
                                             SemanticProperties.Description="Save deal to wishlist" />
-                                    <Label Text="{Binding StatusText}" TextColor="{Binding StatusColor}"
+                                    <Label Text="{Binding StatusText}" TextColor="White"
                                            FontAttributes="Bold" FontSize="13"
-                                           BackgroundColor="#990D0E12" Padding="10,5"
+                                           BackgroundColor="#DC142620" Padding="10,5"
                                            HorizontalOptions="Start" VerticalOptions="Start" Margin="10" />
                                 </Grid>
-                                <VerticalStackLayout Padding="16,14,16,16" Spacing="5">
-                                    <Label Text="{Binding CarName}" Style="{StaticResource SubheadingLabel}"
-                                           MaxLines="1" LineBreakMode="TailTruncation" />
-                                    <Label Text="{Binding SpecText}" Style="{StaticResource CaptionLabel}" />
-                                    <VerticalStackLayout Spacing="1">
-                                            <Label Text="{Binding PriceText}" Style="{StaticResource MarketPriceLabel}" />
-                                            <Label Text="{Binding GroupPriceOnlyText}" Style="{StaticResource PriceLargeLabel}" MaxLines="1" LineBreakMode="NoWrap" />
-                                        <Label Text="{Binding SavingOnlyText}"
-                                               TextColor="{Binding SavingColor}" FontAttributes="Bold"
-                                               FontSize="13" VerticalOptions="Center" />
-                                    </VerticalStackLayout>
+                                <VerticalStackLayout Padding="16,12,16,14" Spacing="5">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                        <Label Text="{Binding CarName}" FontSize="18" FontAttributes="Bold" />
+                                        <Label Grid.Column="1" Text="{Binding City}" Style="{StaticResource CaptionLabel}" />
+                                    </Grid>
+                                    <Label Text="{Binding TrimLine}" Style="{StaticResource CaptionLabel}" />
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <Label Text="{Binding GroupPriceOnlyText}" Style="{StaticResource PriceLargeLabel}" />
+                                        <Border Grid.Column="1" IsVisible="{Binding HasSaving}" BackgroundColor="#DEF2E6" StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 12" Padding="9,4" VerticalOptions="Center">
+                                            <Label Text="{Binding SavingsBadge}" TextColor="#11633F" FontSize="13" FontAttributes="Bold" />
+                                        </Border>
+                                    </Grid>
+                                    <Label Text="{Binding PriceText}" TextDecorations="Strikethrough" IsVisible="{Binding HasSaving}" Style="{StaticResource CaptionLabel}" />
+                                    <Label Text="{Binding SavingOnlyText}" TextColor="{Binding SavingColor}" FontAttributes="Bold" FontSize="13" />
                                     <BoxView Style="{StaticResource Hairline}" Margin="0,8" />
                                     <ProgressBar HeightRequest="9" Progress="{Binding Progress}"
                                                  ProgressColor="{AppThemeBinding Light={StaticResource GoldFillLight}, Dark={StaticResource GoldFillDark}}" />
                                     <Grid ColumnDefinitions="*,Auto">
                                         <Label Grid.Column="0" Text="{Binding JoinedText}" FontAttributes="Bold" FontSize="13" />
-                                        <Label Grid.Column="1" Text="{Binding SlotsText}" Style="{StaticResource CaptionLabel}" />
+                                        <Label Grid.Column="1" Text="{Binding SeatsAvailable}" Style="{StaticResource CaptionLabel}" />
                                     </Grid>
                                     <Label Text="{Binding DeadlineText}"
                                            TextColor="{Binding DeadlineColor}"
                                            FontAttributes="Bold" FontSize="12" />
-                                    <Button Text="Join Group" Clicked="OnJoinGroupClicked" Margin="0,8,0,2" />
+                                    <Button Text="View group deal   →" Clicked="OnJoinGroupClicked" Margin="0,8,0,2" />
                                 </VerticalStackLayout>
                             </VerticalStackLayout>
+                            </Grid>
                         </Border>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>

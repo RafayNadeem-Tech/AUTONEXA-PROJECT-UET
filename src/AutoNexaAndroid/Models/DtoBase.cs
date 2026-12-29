@@ -21,10 +21,10 @@ public abstract class DtoBase : INotifyPropertyChanged
         => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     protected static bool Dark => Application.Current != null &&
         Application.Current.UserAppTheme == AppTheme.Dark;
-    public static Color Green => Color.FromArgb(Dark ? "#87E59F" : "#1E6B2E");
+    public static Color Green => Color.FromArgb(Dark ? "#8EE1AF" : "#11633F");
     public static Color Yellow => Color.FromArgb(Dark ? "#F2C94C" : "#8A5F0E");
     public static Color Red => Color.FromArgb(Dark ? "#F08A80" : "#B3261E");
-    public static Color Gold => Color.FromArgb(Dark ? "#E9C562" : "#88600D");
+    public static Color Gold => Color.FromArgb(Dark ? "#EFC775" : "#83560D");
     public static string Absolute(string relative)
         => string.IsNullOrWhiteSpace(relative) ? "car_placeholder.png"
             : ApiSettings.BaseUrl.TrimEnd('/') + "/" + relative.TrimStart('/');

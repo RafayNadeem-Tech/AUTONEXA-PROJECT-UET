@@ -6,12 +6,11 @@ using Microsoft.Maui.Graphics;
 
 namespace AutoNexaAndroid
 {
-    // Stable 5 tabs for EVERY role: Deals, Cars, Bookings, Alerts, Profile.
-    // Bookings never disappears. Admin/Dealer live inside Profile hub.
-    // Alerts tab title carries unread count, e.g. "Alerts (3)".
+    // Saved is a tab. The Deals bell opens notifications for all roles.
     public partial class AppShell : Shell
     {
-        private ShellContent alertsTab;
+        public static readonly BindableProperty UnreadProperty = BindableProperty.Create(nameof(Unread), typeof(string), typeof(AppShell), "");
+        public string Unread { get => (string)GetValue(UnreadProperty); private set => SetValue(UnreadProperty, value); }
         private static AppShell current;
         private readonly List<(ShellContent Tab, string Icon)> tabs = new();
 
@@ -25,7 +24,7 @@ namespace AutoNexaAndroid
             AddTab(tabBar, LanguageService.T("Deals"), "icon_deals", typeof(DealsPage));
             AddTab(tabBar, LanguageService.T("Cars"), "icon_cars", typeof(CarsPage));
             AddTab(tabBar, LanguageService.T("Bookings"), "icon_bookings", typeof(MyBookingsPage));
-            alertsTab = AddTab(tabBar, LanguageService.T("Alerts"), "icon_alerts", typeof(NotificationsPage));
+            AddTab(tabBar, LanguageService.IsUrdu ? "محفوظ" : "Saved", "icon_saved", typeof(WishlistPage));
             AddTab(tabBar, LanguageService.T("Profile"), "icon_profile", typeof(ProfilePage));
             Items.Add(tabBar);
             ApplyShellTheme();
@@ -51,10 +50,10 @@ namespace AutoNexaAndroid
         private void ApplyShellTheme()
         {
             bool dark = ThemeService.IsDark;
-            Color surface = Color.FromArgb(dark ? "#1D1D20" : "#FFFFFF");
-            Color text = Color.FromArgb(dark ? "#FAF9F7" : "#111111");
-            Color accent = Color.FromArgb(dark ? "#E9C562" : "#88600D");
-            Color muted = Color.FromArgb(dark ? "#C0BDB8" : "#2D2D2D");
+            Color surface = Color.FromArgb(dark ? "#1A2420" : "#FFFFFF");
+            Color text = Color.FromArgb(dark ? "#F6F7F3" : "#191E1C");
+            Color accent = Color.FromArgb(dark ? "#EFC775" : "#83560D");
+            Color muted = Color.FromArgb(dark ? "#B4BDB7" : "#616761");
             SetValue(Shell.BackgroundColorProperty, surface);
             SetValue(Shell.TitleColorProperty, text);
             SetValue(Shell.ForegroundColorProperty, accent);
@@ -74,9 +73,9 @@ namespace AutoNexaAndroid
             if (current == null || ApiClient.CurrentUser == null) return;
             var (ok, _, data) = await ApiClient.Get<MessageDto>("api/my/notifications/unread-count");
             if (!ok || data == null) return;
-            string title = LanguageService.T("Alerts") +
-                (data.Unread > 0 ? " (" + data.Unread + ")" : "");
-            MainThread.BeginInvokeOnMainThread(() => current.alertsTab.Title = title);
+            var shell = current;
+            MainThread.BeginInvokeOnMainThread(() => shell.Unread =
+                data.Unread > 0 ? Math.Min(data.Unread, 99).ToString() : "");
         }
     }
 }

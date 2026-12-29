@@ -24,7 +24,11 @@ namespace AutoNexaAndroid.Pages
                 LoadingIndicator.IsRunning = LoadingIndicator.IsVisible = true;
                 var (ok, message, data) = await ApiClient.Post<MessageDto>(
                     "api/auth/forgot-password", new { email = (EmailEntry.Text ?? "").Trim() });
-                if (ok || !string.IsNullOrWhiteSpace(data?.AttemptId)) attemptId = data?.AttemptId;
+                if (ok || !string.IsNullOrWhiteSpace(data?.AttemptId))
+                {
+                    attemptId = data?.AttemptId;
+                    OtpEntry.Text = "";
+                }
                 Ui.SetStatus(StatusLabel, message, ok ? StatusKind.Success : StatusKind.Error);
             }
             finally { LoadingIndicator.IsRunning = LoadingIndicator.IsVisible = false; guard.Exit(); }
@@ -32,6 +36,8 @@ namespace AutoNexaAndroid.Pages
         private async void OnResetClicked(object sender, EventArgs e)
         {
             string email = (EmailEntry.Text ?? "").Trim();
+            if (OtpEntry.Text?.Length != 6 || !OtpEntry.Text.All(char.IsAsciiDigit))
+            { Ui.SetStatus(StatusLabel, "Enter all six digits.", StatusKind.Warning); return; }
             string weak = PasswordPolicy.Describe(PasswordEntry.Text, email, "");
             if (weak != "") { Ui.SetStatus(StatusLabel, weak, StatusKind.Warning); return; }
             if (PasswordEntry.Text != ConfirmEntry.Text)

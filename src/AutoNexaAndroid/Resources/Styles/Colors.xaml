@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!-- AutoNexa approved design (Rafay, Gemini boards 23 Dec 2026).
      Design A White Golden Premium = Light, MAIN/default: warm white page,
-     white cards, black text, #DAB23E gold, #F8F2E5 tint, #111111/#2D2D2D text, #FBF9F4 page, #FFFFFF cards.
-     Design B Dark Luxury Showroom = Dark: #0D0E12 page, #1D1D20 cards, #D9B144 gold,
-     #E9C562 pale gold text, #464442 borders, #FAF9F7 text.
+     white cards, black text, #EDC469 gold, #F6ECD7 tint, #191E1C/#616761 text, #F8F8F4 page, #FFFFFF cards.
+     Design B Dark Luxury Showroom = Dark: #101614 page, #1A2420 cards, #EDC469 gold,
+     #EFC775 pale gold text, #34413C borders, #F6F7F3 text.
      Gold = brand / price / primary ONLY. Green = saving/success/joined/paid.
      Yellow = pending/warning/deadline. Red = error/cancel/refund danger.
      AccentLight/AccentDark are gold TEXT (contrast-safe); GoldFill is the
@@ -11,38 +11,38 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
     <!-- Design B: Dark Luxury Showroom -->
-    <Color x:Key="BackgroundDark">#0D0E12</Color>
-    <Color x:Key="SurfaceDark">#1D1D20</Color>
-    <Color x:Key="SurfaceMutedDark">#252529</Color>
-    <Color x:Key="TextPrimaryDark">#FAF9F7</Color>
-    <Color x:Key="TextMutedDark">#C0BDB8</Color>
-    <Color x:Key="AccentDark">#E9C562</Color>
-    <Color x:Key="AccentStrongDark">#D9B144</Color>
-    <Color x:Key="GoldFillDark">#D9B144</Color>
+    <Color x:Key="BackgroundDark">#101614</Color>
+    <Color x:Key="SurfaceDark">#1A2420</Color>
+    <Color x:Key="SurfaceMutedDark">#23302B</Color>
+    <Color x:Key="TextPrimaryDark">#F6F7F3</Color>
+    <Color x:Key="TextMutedDark">#B4BDB7</Color>
+    <Color x:Key="AccentDark">#EFC775</Color>
+    <Color x:Key="AccentStrongDark">#EDC469</Color>
+    <Color x:Key="GoldFillDark">#EDC469</Color>
     <Color x:Key="OnGoldDark">#1C1503</Color>
     <Color x:Key="OnAccentDark">#16130C</Color>
-    <Color x:Key="BorderDark">#464442</Color>
-    <Color x:Key="SuccessDark">#87E59F</Color>
-    <Color x:Key="SuccessBgDark">#17351F</Color>
+    <Color x:Key="BorderDark">#34413C</Color>
+    <Color x:Key="SuccessDark">#8EE1AF</Color>
+    <Color x:Key="SuccessBgDark">#193E2D</Color>
     <Color x:Key="WarningDark">#F2C94C</Color>
     <Color x:Key="WarningBgDark">#3A2E10</Color>
     <Color x:Key="ErrorDark">#F08A80</Color>
     <Color x:Key="ErrorBgDark">#3D1A17</Color>
     <Color x:Key="PlaceholderDark">#8E939F</Color>
     <!-- Design A: White Golden Premium (main/default) -->
-    <Color x:Key="BackgroundLight">#FBF9F4</Color>
+    <Color x:Key="BackgroundLight">#F8F8F4</Color>
     <Color x:Key="SurfaceLight">#FFFFFF</Color>
-    <Color x:Key="SurfaceMutedLight">#F8F2E5</Color>
-    <Color x:Key="TextPrimaryLight">#111111</Color>
-    <Color x:Key="TextMutedLight">#2D2D2D</Color>
-    <Color x:Key="AccentLight">#88600D</Color>
-    <Color x:Key="AccentStrongLight">#88600D</Color>
-    <Color x:Key="GoldFillLight">#DAB23E</Color>
+    <Color x:Key="SurfaceMutedLight">#F6ECD7</Color>
+    <Color x:Key="TextPrimaryLight">#191E1C</Color>
+    <Color x:Key="TextMutedLight">#616761</Color>
+    <Color x:Key="AccentLight">#83560D</Color>
+    <Color x:Key="AccentStrongLight">#83560D</Color>
+    <Color x:Key="GoldFillLight">#EDC469</Color>
     <Color x:Key="OnGoldLight">#1C1503</Color>
     <Color x:Key="OnAccentLight">#FFFFFF</Color>
-    <Color x:Key="BorderLight">#DFD0B4</Color>
-    <Color x:Key="SuccessLight">#1E6B2E</Color>
-    <Color x:Key="SuccessBgLight">#E2F2E4</Color>
+    <Color x:Key="BorderLight">#E3E4DC</Color>
+    <Color x:Key="SuccessLight">#11633F</Color>
+    <Color x:Key="SuccessBgLight">#DEF2E6</Color>
     <Color x:Key="WarningLight">#8A5F0E</Color>
     <Color x:Key="WarningBgLight">#FBF0D3</Color>
     <Color x:Key="ErrorLight">#B3261E</Color>

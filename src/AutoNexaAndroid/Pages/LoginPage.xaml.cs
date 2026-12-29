@@ -13,14 +13,12 @@ namespace AutoNexaAndroid.Pages
         {
             InitializeComponent();
             Ui.ApplyLanguage(this);
-            WelcomeLabel.Text = LanguageService.T("Welcome");
-            ThemePicker.SelectedItem = ThemeService.Current;
 #if DEBUG
             ServerEntry.Text = ApiSettings.ServerHost;
             ServerLabel.Text = "Current server: " + ApiSettings.BaseUrl;
 #else
             // Release: fixed HTTPS domain only, no server setting.
-            ServerBox.IsVisible = false;
+            SettingsButton.IsVisible = false;
 #endif
         }
         private async void OnSaveServerClicked(object sender, EventArgs e)
@@ -85,17 +83,14 @@ namespace AutoNexaAndroid.Pages
             => await Navigation.PushAsync(new SignUpPage());
         private async void OnForgotClicked(object sender, EventArgs e)
             => await Navigation.PushAsync(new ForgotPasswordPage((EmailEntry.Text ?? "").Trim()));
-        private void OnThemeChanged(object sender, EventArgs e)
+        private void OnSettingsClicked(object sender, EventArgs e)
         {
-            if (ThemePicker.SelectedItem is string choice)
-            {
-                ThemeService.Apply(choice, recreateRoot: true);
-                if (Parent is NavigationPage nav)
-                {
-                    var (bar, text) = ThemeService.NavBarColors();
-                    nav.BarBackgroundColor = bar; nav.BarTextColor = text;
-                }
-            }
+#if DEBUG
+            ServerBox.IsVisible = !ServerBox.IsVisible;
+            if (ServerBox.IsVisible)
+                Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(100),
+                    async () => await LoginScroll.ScrollToAsync(ServerBox, ScrollToPosition.End, true));
+#endif
         }
         private void OnTogglePasswordEntryClicked(object sender, EventArgs e)
             => PasswordUi.Toggle(PasswordEntry, sender as Button);

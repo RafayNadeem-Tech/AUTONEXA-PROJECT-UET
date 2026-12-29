@@ -2,13 +2,13 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:models="clr-namespace:AutoNexaAndroid.Models"
-             x:Class="AutoNexaAndroid.Pages.CarsPage" Title="Cars">
+             x:Class="AutoNexaAndroid.Pages.CarsPage" Title="Cars" Shell.NavBarIsVisible="False">
     <Grid RowDefinitions="Auto,Auto,*">
         <!-- Collapsing header: 104dp at rest, 52dp when scrolling. -->
         <Grid x:Name="HeaderGrid" Grid.Row="0" Padding="16,8,16,4"
               RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto">
             <Label x:Name="HeaderTitle" Grid.Row="0" Grid.Column="0" Text="Cars"
-                   Style="{StaticResource TitleLabel}" />
+                   Style="{StaticResource ShowroomTitle}" />
             <Button x:Name="CompareButton" Grid.Row="0" Grid.Column="1" Text="Compare"
                     Style="{StaticResource SmallButton}" Clicked="OnCompareClicked" />
             <Border Style="{StaticResource InputBorder}" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"><SearchBar x:Name="SearchEntry"
@@ -32,8 +32,8 @@
             <Button x:Name="RetryButton" Text="Retry" Style="{StaticResource SecondaryButton}"
                     IsVisible="False" Clicked="OnRetryClicked" />
             <VerticalStackLayout x:Name="SkeletonLayout" IsVisible="False" Spacing="12">
-                <BoxView AutomationId="autonexa-skeleton" Style="{StaticResource SkeletonBox}" HeightRequest="208" />
-                <BoxView AutomationId="autonexa-skeleton" Style="{StaticResource SkeletonBox}" HeightRequest="208" />
+                <BoxView AutomationId="autonexa-skeleton" Style="{StaticResource SkeletonBox}" HeightRequest="164" />
+                <BoxView AutomationId="autonexa-skeleton" Style="{StaticResource SkeletonBox}" HeightRequest="164" />
             </VerticalStackLayout>
         </VerticalStackLayout>
         <RefreshView Grid.Row="2" x:Name="Refresh" Refreshing="OnRefreshing">
@@ -54,7 +54,7 @@
                         <Border AutomationId="autonexa-card" Style="{StaticResource Card}" Padding="0" Margin="16,0,16,14">
                             <VerticalStackLayout Spacing="0">
                                 <Grid>
-                                    <Image Source="{Binding PictureUrl}" HeightRequest="208"
+                                    <Image Source="{Binding PictureUrl}" HeightRequest="164"
                                            Aspect="AspectFill"
                                            SemanticProperties.Description="{Binding Title}" />
                                     <Button Text="{Binding HeartText}" Style="{StaticResource HeartOverlayButton}"
@@ -62,27 +62,18 @@
                                             SemanticProperties.Description="Save favourite car" />
                                 </Grid>
                                 <VerticalStackLayout Padding="14,10,14,12" Spacing="3">
-                                    <Label Text="{Binding Title}" Style="{StaticResource SubheadingLabel}"
-                                           MaxLines="1" LineBreakMode="TailTruncation" />
-                                    <Label Text="{Binding SpecText}" Style="{StaticResource CaptionLabel}" />
-                                    <VerticalStackLayout Spacing="1">
-                                            <Label Text="{Binding PriceText}" Style="{StaticResource MarketPriceLabel}" />
-                                            <Label Text="{Binding GroupPriceOnlyText}" Style="{StaticResource PriceLargeLabel}" MaxLines="1" LineBreakMode="NoWrap" />
-                                        <Label Text="{Binding SavingText}"
-                                               TextColor="{Binding SavingColor}" FontAttributes="Bold"
-                                               FontSize="13" VerticalOptions="Center" />
-                                    </VerticalStackLayout>
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <HorizontalStackLayout Grid.Column="0" VerticalOptions="Center">
-                                            <Border Style="{StaticResource SpecChip}"><Label Text="{Binding EngineText}" Style="{StaticResource SpecChipLabel}" /></Border>
-                                            <Border Style="{StaticResource SpecChip}"><Label Text="{Binding Transmission}" Style="{StaticResource SpecChipLabel}" /></Border>
-                                            <Border Style="{StaticResource SpecChip}"><Label Text="{Binding FuelType}" Style="{StaticResource SpecChipLabel}" /></Border>
-                                        </HorizontalStackLayout>
-                                        <Button Grid.Column="1" Text="Compare"
-                                                Style="{StaticResource OutlineGoldButton}"
-                                                Clicked="OnAddCompareClicked" />
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                        <Label Text="{Binding ModelName}" FontAttributes="Bold" FontSize="18" />
+                                        <Label Grid.Column="1" Text="{Binding City}" Style="{StaticResource CaptionLabel}" />
                                     </Grid>
-                                    <Label Text="{Binding DetailText}" Style="{StaticResource CaptionLabel}" />
+                                    <Label Text="{Binding Overview}" Style="{StaticResource CaptionLabel}" />
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" Margin="0,6,0,0">
+                                        <VerticalStackLayout VerticalOptions="Center">
+                                            <Label Text="{Binding GroupPriceOnlyText}" FontAttributes="Bold" FontSize="18" />
+                                            <Label Text="{Binding ShortSaving}" TextColor="{Binding SavingColor}" FontSize="13" />
+                                        </VerticalStackLayout>
+                                        <Button Grid.Column="1" Text="+ Compare" Style="{StaticResource ShowroomAction}" Clicked="OnAddCompareClicked" />
+                                    </Grid>
                                 </VerticalStackLayout>
                             </VerticalStackLayout>
                         </Border>

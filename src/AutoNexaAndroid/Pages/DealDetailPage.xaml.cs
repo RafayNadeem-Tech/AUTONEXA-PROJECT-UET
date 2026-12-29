@@ -46,16 +46,21 @@ namespace AutoNexaAndroid.Pages
                 deal = fresh; ShowDeal(deal);
                 var imgTask = ApiClient.Get<List<CarImageDto>>(
                     "api/cars/" + deal.VehicleId + "/images");
-                var quoteTask = ApiClient.Get<List<QuoteDto>>("api/quotes?dealId=" + dealId);
-                await Task.WhenAll(imgTask, quoteTask);
+                var quoteTask = ApiClient.CurrentUser?.Role is "Admin" or "Dealer"
+                    ? ApiClient.Get<List<QuoteDto>>("api/quotes?dealId=" + dealId) : null;
                 images.Clear();
-                var (_, _, imgs) = imgTask.Result;
+                var (_, _, imgs) = await imgTask;
                 if (imgs != null && imgs.Count > 0)
                     foreach (var img in imgs) images.Add(img);
                 else images.Add(new CarImageDto { ImageUrl = deal.ImageUrl });
                 GalleryCounter.Text = "1 / " + images.Count;
                 quotes.Clear();
-                var (qOk, _, qs) = quoteTask.Result;
+                if (quoteTask == null)
+                {
+                    QuotesInfoLabel.Text = "Dealer quotes are private.";
+                    return;
+                }
+                var (qOk, _, qs) = await quoteTask;
                 if (qOk && qs != null) foreach (var q in qs) quotes.Add(q);
                 QuotesList.HeightRequest = quotes.Count * 130;
                 QuotesInfoLabel.Text = qOk
@@ -69,11 +74,9 @@ namespace AutoNexaAndroid.Pages
         {
             Title = d.CarName;
             StatusBadge.Text = d.StatusText;
-            StatusBadge.TextColor = d.StatusColor;
             ThemeService.RegisterWeak(this, () =>
             {
                 if (deal == null) return;
-                StatusBadge.TextColor = deal.StatusColor;
                 DeadlineLabel.TextColor = deal.DeadlineColor;
                 SavingLabel.TextColor = deal.SavingColor;
                 StickySavingLabel.TextColor = deal.SavingColor;

@@ -5,7 +5,9 @@
              Title="Sign Up">
     <ScrollView>
         <VerticalStackLayout Padding="{StaticResource AuthPadding}" Spacing="4">
-            <Image Source="{AppThemeBinding Light=logo_light.png, Dark=logo_dark.png}" HeightRequest="131" WidthRequest="200" Aspect="AspectFit" HorizontalOptions="Center" SemanticProperties.Description="AutoNexa logo" />
+            <Image Source="apex_day.png" HeightRequest="62" WidthRequest="81" Aspect="AspectFit"
+                   HorizontalOptions="Center" Margin="0,8,0,0" />
+            <Label Text="AutoNexa" HorizontalOptions="Center" FontAttributes="Bold" FontSize="21" Margin="0,0,0,12" />
             <Label Text="Create Buyer Account" Style="{StaticResource TitleLabel}" />
             <Label Text="An OTP will be emailed to verify your account. Dealers sign up here first, then Admin promotes the account to Dealer." Style="{StaticResource MutedLabel}" />
             <Label Text="Full name" Style="{StaticResource FieldLabel}" />

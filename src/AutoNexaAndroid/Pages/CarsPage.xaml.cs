@@ -24,7 +24,7 @@ namespace AutoNexaAndroid.Pages
         {
             InitializeComponent(); Ui.ApplyLanguage(this);
             Title = LanguageService.T("Cars");
-            HeaderTitle.Text = LanguageService.T("Cars");
+            HeaderTitle.Text = LanguageService.IsUrdu ? LanguageService.T("Cars") : "Explore cars";
             SearchEntry.Placeholder = LanguageService.T("SearchCars");
             CarsList.ItemsSource = cars;
             UpdateCompareButton();

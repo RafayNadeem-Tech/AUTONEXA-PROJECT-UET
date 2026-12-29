@@ -56,6 +56,13 @@ public class DealDto : DtoBase
         ? (d.Date - DateTime.Today).Days : 999;
     public string SpecText => Year + "  |  " + EngineCapacityCc + "cc  |  " + Transmission +
         "  |  " + FuelType + "  |  " + Seats + " seats";
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool Featured { get; set; }
+    public bool Compact => !Featured;
+    public string TrimLine => string.Join("  ·  ", new[] { Year.ToString(), Variant, Transmission }.Where(v => !string.IsNullOrWhiteSpace(v)));
+    public string SeatsAvailable => SeatsLeft + (SeatsLeft == 1 ? " seat left" : " seats left");
+    public string SavingsBadge => Saving > 0 && BasePrice > 0 ? "−" + (100 * Saving / BasePrice).ToString("0.#") + "%" : "";
+    public bool HasSaving => Saving > 0;
     public string JoinedText => JoinedCount + "/" + TargetGroupSize + " Joined";
     public string SlotsText => JoinedCount + " of " + TargetGroupSize + " slots";
     public string ProgressText => JoinedCount + " of " + TargetGroupSize +

@@ -5,12 +5,19 @@
              Title="Verify OTP">
     <ScrollView>
         <VerticalStackLayout Padding="{StaticResource AuthPadding}" Spacing="4">
-            <Image Source="{AppThemeBinding Light=logo_light.png, Dark=logo_dark.png}" HeightRequest="131" WidthRequest="200" Aspect="AspectFit" HorizontalOptions="Center" SemanticProperties.Description="AutoNexa logo" />
+            <Image Source="apex_day.png" HeightRequest="62" WidthRequest="81" Aspect="AspectFit"
+                   HorizontalOptions="Center" Margin="0,8,0,0" />
+            <Label Text="AutoNexa" HorizontalOptions="Center" FontAttributes="Bold" FontSize="21" Margin="0,0,0,12" />
             <Label Text="Check Your Email" Style="{StaticResource TitleLabel}" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
             <Label x:Name="InfoLabel" Text="" Style="{StaticResource MutedLabel}" />
-            <Label Text="The OTP is valid for 5 minutes. Maximum 3 wrong tries. Never share this code with anyone. AutoNexa staff will never ask for it." Style="{StaticResource MutedLabel}" />
+            <Label Text="Valid for 5 minutes. Never share your code." Style="{StaticResource MutedLabel}" />
             <Label Text="6-digit OTP from email" Style="{StaticResource FieldLabel}" />
-            <Grid ColumnDefinitions="*,*,*,*,*,*" ColumnSpacing="8"><Border Grid.Column="0" Style="{StaticResource OtpBoxBorder}"><Entry x:Name="OtpBox1" Keyboard="Numeric" MaxLength="6" FontSize="24" FontAttributes="Bold" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" TextChanged="OnOtpBoxChanged" SemanticProperties.Description="OTP digit 1" /></Border><Border Grid.Column="1" Style="{StaticResource OtpBoxBorder}"><Entry x:Name="OtpBox2" Keyboard="Numeric" MaxLength="6" FontSize="24" FontAttributes="Bold" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" TextChanged="OnOtpBoxChanged" SemanticProperties.Description="OTP digit 2" /></Border><Border Grid.Column="2" Style="{StaticResource OtpBoxBorder}"><Entry x:Name="OtpBox3" Keyboard="Numeric" MaxLength="6" FontSize="24" FontAttributes="Bold" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" TextChanged="OnOtpBoxChanged" SemanticProperties.Description="OTP digit 3" /></Border><Border Grid.Column="3" Style="{StaticResource OtpBoxBorder}"><Entry x:Name="OtpBox4" Keyboard="Numeric" MaxLength="6" FontSize="24" FontAttributes="Bold" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" TextChanged="OnOtpBoxChanged" SemanticProperties.Description="OTP digit 4" /></Border><Border Grid.Column="4" Style="{StaticResource OtpBoxBorder}"><Entry x:Name="OtpBox5" Keyboard="Numeric" MaxLength="6" FontSize="24" FontAttributes="Bold" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" TextChanged="OnOtpBoxChanged" SemanticProperties.Description="OTP digit 5" /></Border><Border Grid.Column="5" Style="{StaticResource OtpBoxBorder}"><Entry x:Name="OtpBox6" Keyboard="Numeric" MaxLength="6" FontSize="24" FontAttributes="Bold" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" TextChanged="OnOtpBoxChanged" SemanticProperties.Description="OTP digit 6" /></Border></Grid>
+            <Border Style="{StaticResource InputBorder}">
+                <Entry x:Name="OtpEntry" Keyboard="Numeric" MaxLength="6" ReturnType="Done"
+                       FontSize="24" CharacterSpacing="6" HorizontalTextAlignment="Center"
+                       IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"
+                       SemanticProperties.Description="Six-digit code" Completed="OnVerifyClicked" />
+            </Border>
             <ActivityIndicator x:Name="LoadingIndicator" IsRunning="False" IsVisible="False" />
             <Label x:Name="StatusLabel" Text="" IsVisible="False" />
             <Button x:Name="VerifyButton" Text="Verify OTP" Clicked="OnVerifyClicked" />

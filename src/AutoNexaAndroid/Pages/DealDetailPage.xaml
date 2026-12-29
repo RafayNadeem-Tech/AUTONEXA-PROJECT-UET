@@ -17,11 +17,11 @@
                                 </DataTemplate>
                             </CarouselView.ItemTemplate>
                         </CarouselView>
-                        <Label x:Name="GalleryCounter" BackgroundColor="#990D0E12" TextColor="#FFFFFF"
+                        <Label x:Name="GalleryCounter" BackgroundColor="#DC142620" TextColor="#FFFFFF"
                                Padding="10,5" FontSize="12" HorizontalOptions="End"
                                VerticalOptions="End" Margin="12" />
-                        <Label x:Name="StatusBadge" FontAttributes="Bold" FontSize="13"
-                               BackgroundColor="#990D0E12" Padding="10,5"
+                        <Label x:Name="StatusBadge" TextColor="White" FontAttributes="Bold" FontSize="13"
+                               BackgroundColor="#DC142620" Padding="10,5"
                                HorizontalOptions="Start" VerticalOptions="Start" Margin="12" />
                     </Grid>
                     <IndicatorView x:Name="GalleryDots" HorizontalOptions="Center" Margin="0,6" IndicatorColor="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" SelectedIndicatorColor="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
@@ -36,10 +36,8 @@
                             <VerticalStackLayout Spacing="5">
                                 <Label Text="Group progress" Style="{StaticResource SubheadingLabel}" />
                                 <ProgressBar x:Name="GroupProgress" />
-                                <Grid ColumnDefinitions="*,Auto">
-                                    <Label x:Name="ProgressLabel" Grid.Column="0" Style="{StaticResource MutedLabel}" />
-                                    <Label x:Name="DeadlineLabel" Grid.Column="1" FontAttributes="Bold" />
-                                </Grid>
+                                <Label x:Name="ProgressLabel" Style="{StaticResource MutedLabel}" />
+                                <Label x:Name="DeadlineLabel" FontAttributes="Bold" />
                                 <Label x:Name="DealerLabel" Style="{StaticResource CaptionLabel}" />
                             </VerticalStackLayout>
                         </Border>
