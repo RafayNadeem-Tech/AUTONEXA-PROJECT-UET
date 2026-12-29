@@ -225,7 +225,7 @@ public class AuthService
         catch (Exception ex)
         {
             // Log reason for server admin (never log the OTP itself).
-            Console.WriteLine("[Email] OTP send failed: " + ex.GetType().Name + " - " + ex.Message + " | Inner: " + (ex.InnerException == null ? "none" : ex.InnerException.Message));
+            Console.WriteLine("[Email] OTP delivery failed: " + ex.GetType().Name);
             // OTP is never returned to the app, even when email fails.
             return (false, "OTP email could not be sent right now. Please try Resend OTP in a few minutes.");
         }

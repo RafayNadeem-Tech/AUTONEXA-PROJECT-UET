@@ -69,17 +69,25 @@ Passwords are typed/pasted at prompts on the laptop only — never screenshot.
 ```powershell
 $env:AUTONEXA_UPLOAD_DIR = "$PWD\uploads"
 $env:AUTONEXA_URLS = "http://0.0.0.0:5080"
-$mysqlPassword = Read-Host "Type the autonexa_app MySQL password"
+function Read-AutoNexaSecret([string]$Prompt) {
+    $secure = Read-Host $Prompt -AsSecureString
+    return [pscredential]::new("AutoNexa",$secure).GetNetworkCredential().Password
+}
+$mysqlPassword = Read-AutoNexaSecret "Type the autonexa_app MySQL password"
 $env:AUTONEXA_MYSQL_CONNECTION = "Server=127.0.0.1;Port=3306;Database=autonexa;User ID=autonexa_app;Password=$mysqlPassword;AllowPublicKeyRetrieval=True"
 Remove-Variable mysqlPassword
 $env:AUTONEXA_SMTP_HOST = "smtp.gmail.com"
-$env:AUTONEXA_SMTP_PORT = "587"
+$env:AUTONEXA_SMTP_PORT = "465"  # Direct TLS. Port 587 uses STARTTLS.
 $env:AUTONEXA_SMTP_USER = "autonexa.official.pk@gmail.com"
 $env:AUTONEXA_SMTP_FROM = "autonexa.official.pk@gmail.com"
 $env:AUTONEXA_SMTP_SSL = "true"
-$env:AUTONEXA_SMTP_PASSWORD = Read-Host "Paste the 16-letter Gmail App Password (no spaces)"
+$env:AUTONEXA_SMTP_PASSWORD = Read-AutoNexaSecret "Paste the 16-letter Gmail App Password (no spaces)"
 Write-Host "App Password length:" $env:AUTONEXA_SMTP_PASSWORD.Length
 ```
+
+To test the configured mail connection without sending an OTP or accessing MySQL, run
+`dotnet run --project .\src\AutoNexaBackend -- check-smtp` in the same PowerShell window.
+An SMTP login success confirms server authentication only. Verify delivery separately in the recipient inbox.
 
 `AUTONEXA_MYSQL_CONNECTION` is the ONLY MySQL connection secret variable.
 `AllowPublicKeyRetrieval=True` is for this localhost laptop login only;

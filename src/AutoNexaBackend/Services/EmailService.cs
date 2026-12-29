@@ -1,5 +1,6 @@
-using System.Net;
-using System.Net.Mail;
+using MailKit;
+using MailKit.Security;
+using MimeKit;
 
 namespace AutoNexaBackend.Services;
 
@@ -63,32 +64,59 @@ public class EmailService
     {
         if (!IsConfigured)
             throw new InvalidOperationException("Email service not configured.");
-        using var message = new MailMessage(
-            string.IsNullOrWhiteSpace(from) ? user : from, toEmail);
+        var message = new MimeMessage();
+        message.From.Add(MailboxAddress.Parse(string.IsNullOrWhiteSpace(from) ? user : from));
+        message.To.Add(MailboxAddress.Parse(toEmail));
         message.Subject = subject;
-        message.Body = body;
-        using var smtp = new SmtpClient(host, port);
-        // Port 587 = STARTTLS. Only a localhost test sink may set
-        // AUTONEXA_SMTP_SSL=false; production/Gmail always use SSL.
-        smtp.EnableSsl = !(Environment.GetEnvironmentVariable("AUTONEXA_SMTP_SSL") == "false" && SslAllowedOff);
-        smtp.UseDefaultCredentials = false;
-        smtp.Credentials = new NetworkCredential(user, password);
-        if (host.Contains("gmail") && password.Length != 16)
-            Console.WriteLine("[Email] WARNING: Gmail App Password is not 16 characters. " +
-                "OTP will probably fail. Paste the 16-letter App Password with no " +
-                "spaces in the SAME PowerShell window that runs the backend.");
-        smtp.Timeout = 20000;
+        message.Body = new TextPart("plain") { Text = body };
+
+        Deliver(message);
+    }
+
+    // Operator check. No OTP is generated and no message is sent.
+    public void CheckConnection()
+    {
+        if (!IsConfigured)
+            throw new InvalidOperationException("Email service not configured.");
+        Deliver(null);
+    }
+
+    private void Deliver(MimeMessage message)
+    {
+        // Only the loopback demo mailbox may run without TLS.
+        bool localDemo = SslAllowedOff &&
+            Environment.GetEnvironmentVariable("AUTONEXA_SMTP_SSL") == "false";
+        var mode = localDemo ? SecureSocketOptions.None
+            : port == 465 ? SecureSocketOptions.SslOnConnect : SecureSocketOptions.StartTls;
+        using var client = new MailKit.Net.Smtp.SmtpClient { Timeout = 20000 };
+        string stage = "connecting";
         try
         {
-            smtp.Send(message);
+            client.Connect(host, port, mode);
+            if (!localDemo)
+            {
+                stage = "authenticating";
+                client.Authenticate(user, password);
+            }
+            if (message == null)
+            {
+                Console.WriteLine(localDemo ? "Local mailbox connected." : "SMTP login succeeded.");
+                return;
+            }
+            stage = "sending";
+            client.Send(message);
             Console.WriteLine("[Email] SMTP server accepted the message. Inbox delivery is not confirmed.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine("[Email] SMTP send failed to " + host + ":" + port +
-                " ssl=" + smtp.EnableSsl + " - " + ex.GetType().Name + ": " + ex.Message +
-                (ex.InnerException == null ? "" : " | Inner: " + ex.InnerException.Message));
+            Console.WriteLine($"[Email] Failure while {stage} on port {port} ({mode}): {ex.GetType().Name}");
             throw;
+        }
+        finally
+        {
+            // Failure to close after acceptance must not trigger another OTP.
+            if (client.IsConnected)
+                try { client.Disconnect(true); } catch (Exception) { }
         }
     }
 }

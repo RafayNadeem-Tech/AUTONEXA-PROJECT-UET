@@ -18,6 +18,18 @@ using Microsoft.AspNetCore.RateLimiting;
 // Reset Admin pw:  dotnet run --project src/AutoNexaBackend -- reset-admin-password
 // Secrets ONLY in environment variables, never in code or zip.
 
+if (args.Length == 1 && args[0] == "check-smtp")
+{
+    var mail = new EmailService();
+    if (!mail.IsConfigured)
+    {
+        Console.Error.WriteLine("Configure the SMTP host, username and app password first.");
+        return 1;
+    }
+    try { mail.CheckConnection(); return 0; }
+    catch (Exception) { return 1; }
+}
+
 // MySQL connection secret: ONLY from this environment variable.
 // Example (typed on the laptop, never in code/zip/chat):
 //   Server=127.0.0.1;Port=3306;Database=autonexa;User ID=autonexa_app;Password=...

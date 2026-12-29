@@ -12,6 +12,7 @@
   <ItemGroup>
     <!-- MySQL 8.0 driver (MIT). Connection secret only from the
          AUTONEXA_MYSQL_CONNECTION environment variable. -->
+    <PackageReference Include="MailKit" Version="5.2.1" />
     <PackageReference Include="MySqlConnector" Version="2.6.2" />
     <!-- Managed image decode/re-encode (MIT/Unlicense): strips polyglot
          payloads + metadata and makes list thumbnails. No native DLL. -->

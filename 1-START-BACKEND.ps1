@@ -17,7 +17,7 @@ try {
         $db.Clear()
     }
     if (!$env:AUTONEXA_SMTP_HOST) { $env:AUTONEXA_SMTP_HOST = 'smtp.gmail.com' }
-    if (!$env:AUTONEXA_SMTP_PORT) { $env:AUTONEXA_SMTP_PORT = '587' }
+    if (!$env:AUTONEXA_SMTP_PORT) { $env:AUTONEXA_SMTP_PORT = if ($env:AUTONEXA_SMTP_HOST -eq 'smtp.gmail.com') { '465' } else { '587' } }
     if (!$env:AUTONEXA_SMTP_USER) { $env:AUTONEXA_SMTP_USER = Read-Host 'Email address for sending OTPs' }
     if (!$env:AUTONEXA_SMTP_FROM) { $env:AUTONEXA_SMTP_FROM = $env:AUTONEXA_SMTP_USER }
     if (!$env:AUTONEXA_SMTP_SSL) { $env:AUTONEXA_SMTP_SSL = 'true' }
