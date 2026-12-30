@@ -9,7 +9,7 @@ namespace AutoNexaAndroid.Pages
     public partial class SignUpPage : ContentPage
     {
         private readonly BusyGuard guard = new BusyGuard();
-        public SignUpPage() { InitializeComponent(); Ui.ApplyLanguage(this); UpdateStrength(); }
+        public SignUpPage() { InitializeComponent(); Ui.ApplyLanguage(this); CnicInput.Attach(CnicEntry); UpdateStrength(); }
 
         private void OnPasswordTextChanged(object sender, TextChangedEventArgs e) => UpdateStrength();
 
@@ -27,6 +27,8 @@ namespace AutoNexaAndroid.Pages
             if (weak != "") { Ui.SetStatus(StatusLabel, weak, StatusKind.Warning); return; }
             if (PasswordEntry.Text != ConfirmEntry.Text)
             { Ui.SetStatus(StatusLabel, "Passwords do not match.", StatusKind.Warning); return; }
+            if (!string.IsNullOrWhiteSpace(CnicEntry.Text) && !CnicInput.IsValid(CnicEntry.Text))
+            { Ui.SetStatus(StatusLabel, CnicInput.ExampleMessage, StatusKind.Warning); return; }
 
             if (!guard.TryEnter()) return;
             try {
@@ -39,8 +41,8 @@ namespace AutoNexaAndroid.Pages
                 phoneNumber = (PhoneEntry.Text ?? "").Trim(),
                 password = PasswordEntry.Text ?? "",
                 confirmPassword = ConfirmEntry.Text ?? "",
-                cnic = (CnicEntry.Text ?? "").Trim(),
-                referralCode = (ReferralEntry.Text ?? "").Trim()
+                cnic = CnicInput.Format(CnicEntry.Text),
+                referralCode = ""
             });
             Ui.SetStatus(StatusLabel, message, ok ? StatusKind.Success : StatusKind.Error);
             if (ok || !string.IsNullOrWhiteSpace(data?.AttemptId))

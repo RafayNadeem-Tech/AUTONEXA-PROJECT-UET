@@ -35,13 +35,12 @@ public class DealService
                 "Booking " + bookingId + " deal " + dealId + " token PKR " + token.Amount);
             db.Notify(buyer.UserId,
                 "Seat reserved in the " + deal.CarName + " group. Token PKR " +
-                token.Amount.ToString("N0") + " is TokenPending: pay by bank transfer and " +
-                "upload proof in Bookings within 48 hours or the seat is released. " +
-                "It becomes Held only after Admin verifies proof.",
+                token.Amount.ToString("N0") + " is TokenPending. Admin will " +
+                "confirm your join. No money is marked paid yet.",
                 "DealUpdate", dealId, bookingId);
             return (true, "Seat reserved. Token PKR " + token.Amount.ToString("N0") +
-                " is pending verification - no money is marked paid yet. " +
-                "Upload payment proof in Bookings.", bookingId);
+                " is TokenPending - no money is marked paid yet. " +
+                "Admin will confirm your join.", bookingId);
         }
         catch (InvalidTokenException ex) { return (false, ex.Message, 0); }
         catch (InvalidOperationException ex) { return (false, ex.Message, 0); }
@@ -365,10 +364,65 @@ public class DealService
     public (bool Ok, string Message) AdminVerifyUser(UserRow admin, int userId)
     {
         if (!IsAdmin(admin)) return (false, "Only Admin can verify users.");
-        if (db.GetUserById(userId) == null) return (false, "User not found.");
+        var target = db.GetUserById(userId);
+        if (target == null) return (false, "User not found.");
+        if (target.IsEmailVerified) return (true, "User is already verified. Nothing changed.");
         db.VerifyUserAccount(userId);
         db.Audit(admin.UserId, "UserVerified", "User " + userId);
         return (true, "User verified.");
+    }
+
+    // Admin confirms a join directly. Payment-proof upload is
+    // temporarily removed, so this confirms the JOIN only: token
+    // stays TokenPending, no money is marked paid, no receipt.
+    public (bool Ok, string Message) AdminConfirmJoin(UserRow admin, int bookingId)
+    {
+        if (!IsAdmin(admin)) return (false, "Only Admin can confirm joins.");
+        var booking = db.GetBooking(bookingId);
+        if (booking == null) return (false, "Booking not found.");
+        try
+        {
+            string result = db.AdminConfirmBooking(bookingId);
+            if (result == "AlreadyConfirmed")
+                return (true, "This join is already confirmed. Nothing changed.");
+            db.Audit(admin.UserId, "JoinConfirmedByAdmin",
+                "Booking " + bookingId + " buyer " + booking.BuyerId +
+                " (token still TokenPending, no money marked paid)");
+            db.Notify(booking.BuyerId,
+                "Admin confirmed your join for " + booking.CarName +
+                ". Your token is still TokenPending - no money is marked paid yet.",
+                "DealUpdate", booking.DealId, bookingId);
+            return (true, "Join confirmed. Token stays TokenPending - " +
+                "no money is marked paid and no receipt is issued.");
+        }
+        catch (InvalidOperationException ex) { return (false, ex.Message); }
+    }
+
+    // Admin cancels a booking (full control). Held money goes to the
+    // refund flow; pending token is simply cancelled, no refund.
+    public (bool Ok, string Message) AdminCancelBooking(UserRow admin, int bookingId)
+    {
+        if (!IsAdmin(admin)) return (false, "Only Admin can cancel bookings.");
+        var booking = db.GetBooking(bookingId);
+        if (booking == null) return (false, "Booking not found.");
+        if (booking.Status == "Cancelled")
+            return (true, "This booking is already cancelled. Nothing changed.");
+        try
+        {
+            int refundId = db.CancelBookingWithRefund(bookingId, force: true);
+            db.Audit(admin.UserId, "BookingCancelledByAdmin",
+                "Booking " + bookingId + " buyer " + booking.BuyerId);
+            db.Notify(booking.BuyerId,
+                "Admin cancelled your booking for " + booking.CarName + ". " +
+                (refundId > 0
+                    ? "Your held token refund is Requested (not paid yet)."
+                    : "No verified token money was held, so no refund is needed."),
+                "DealUpdate", booking.DealId, bookingId);
+            return (true, refundId > 0
+                ? "Booking cancelled. Refund requested for held token."
+                : "Booking cancelled. No verified money was held.");
+        }
+        catch (InvalidOperationException ex) { return (false, ex.Message); }
     }
 
     public (bool Ok, string Message) AdminSetUserActive(UserRow admin, int userId, bool active)

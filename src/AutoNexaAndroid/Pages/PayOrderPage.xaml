@@ -6,7 +6,7 @@
         <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="4">
             <Label Text="Record pay order" Style="{StaticResource TitleLabel}" />
             <Label x:Name="InfoLabel" Style="{StaticResource MutedLabel}" />
-            <Label Text="Car price is paid to the dealer/manufacturer by pay order, never to a personal account. Status stays PendingVerification until Admin views proof."
+            <Label Text="Car price is paid to the dealer/manufacturer by pay order, never to a personal account. No proof upload: Admin confirms with you directly. Status stays PendingVerification until then."
                    Style="{StaticResource WarningLabel}" />
             <Label Text="Amount (PKR, whole rupees)" Style="{StaticResource FieldLabel}" />
             <Border Style="{StaticResource InputBorder}"><Entry x:Name="AmountEntry" Placeholder="Group price amount" Keyboard="Numeric" /></Border>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="AutoNexaAndroid.Pages.AdminUserDetailPage" Title="User Details">
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="10">
+            <Label x:Name="NameLabel" Style="{StaticResource TitleLabel}" />
+            <Label x:Name="RoleLabel" Style="{StaticResource MutedLabel}" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="User ID" Style="{StaticResource FieldLabel}" />
+                    <Label x:Name="IdLabel" FontSize="17" />
+                    <Label Text="Full Name" Style="{StaticResource FieldLabel}" />
+                    <Label x:Name="FullNameLabel" FontSize="17" />
+                    <Label Text="Email" Style="{StaticResource FieldLabel}" />
+                    <Label x:Name="EmailLabel" FontSize="17" />
+                    <Label Text="Phone Number" Style="{StaticResource FieldLabel}" />
+                    <Label x:Name="PhoneLabel" FontSize="17" />
+                    <Label Text="Role" Style="{StaticResource FieldLabel}" />
+                    <Label x:Name="RoleValueLabel" FontSize="17" />
+                    <Label Text="CNIC (full, Admin only)" Style="{StaticResource FieldLabel}" />
+                    <Label x:Name="CnicLabel" FontSize="19" FontAttributes="Bold" />
+                    <Label Text="Identity Status" Style="{StaticResource FieldLabel}" />
+                    <Label x:Name="IdentityLabel" FontSize="17" />
+                    <Label Text="Account Status" Style="{StaticResource FieldLabel}" />
+                    <Label x:Name="StatusLabel" FontSize="17" />
+                </VerticalStackLayout>
+            </Border>
+            <Label x:Name="MessageLabel" IsVisible="False" />
+            <Button x:Name="VerifyButton" Text="Verify Identity" Clicked="OnVerifyClicked" />
+            <Button x:Name="RejectButton" Text="Reject / Unverify Identity" Style="{StaticResource SecondaryButton}" Clicked="OnRejectClicked" />
+            <Button x:Name="ToggleButton" Text="Activate / Deactivate" Style="{StaticResource SecondaryButton}" Clicked="OnToggleClicked" />
+            <Button x:Name="RoleButton" Text="Change Buyer / Dealer Role" Style="{StaticResource SecondaryButton}" Clicked="OnRoleClicked" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

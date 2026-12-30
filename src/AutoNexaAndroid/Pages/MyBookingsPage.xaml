@@ -42,7 +42,6 @@
                                 <Label Text="{Binding NextStepText}" Style="{StaticResource SuccessLabel}" />
                                 <ProgressBar Progress="{Binding StageProgress}" />
                                 <Label Text="{Binding DeliveryText}" Style="{StaticResource CaptionLabel}" />
-                                <Button Text="Upload Proof" IsVisible="{Binding CanUpload}" Clicked="OnUploadProofClicked" />
                                 <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                                     <Button Grid.Column="0" Text="More" Style="{StaticResource SecondaryButton}"
                                             Clicked="OnMoreClicked" />

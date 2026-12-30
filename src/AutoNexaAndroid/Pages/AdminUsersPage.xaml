@@ -11,6 +11,12 @@
                 <Border Style="{StaticResource InputBorder}"><SearchBar x:Name="SearchBox" Placeholder="Search name or email" SearchButtonPressed="OnSearch" /></Border>
                 <Button Grid.Column="1" Text="Search" Style="{StaticResource SmallButton}" Clicked="OnSearch" />
             </Grid>
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
+                <Button x:Name="PendingChip" Text="Pending Review" Style="{StaticResource ChipSelectedButton}" Clicked="OnPendingClicked" />
+                <Button Grid.Column="1" x:Name="VerifiedChip" Text="Verified People" Style="{StaticResource ChipButton}" Clicked="OnVerifiedClicked" />
+                <Button Grid.Column="2" x:Name="AllChip" Text="All Users" Style="{StaticResource ChipButton}" Clicked="OnAllClicked" />
+            </Grid>
+            <Button Text="Export All Users to Excel" Clicked="OnExportClicked" />
             <ActivityIndicator x:Name="LoadingIndicator" IsRunning="False" IsVisible="False" />
             <Label x:Name="StatusLabel" IsVisible="False" />
         </VerticalStackLayout>
@@ -21,6 +27,9 @@
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="models:UserDto">
                         <Border Style="{StaticResource Card}" Margin="0,0,0,10">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnUserTapped" />
+                            </Border.GestureRecognizers>
                             <VerticalStackLayout Spacing="4">
                                 <Label Text="{Binding FullName}" Style="{StaticResource CardTitleLabel}" />
                                 <Label Text="{Binding RoleText}" Style="{StaticResource MutedLabel}" />
@@ -28,8 +37,9 @@
                                 <Label Text="{Binding StatusText}" Style="{StaticResource CaptionLabel}" />
                                 <Label Text="{Binding IdentityText}" Style="{StaticResource CaptionLabel}" />
                                 <FlexLayout Wrap="Wrap" Direction="Row" JustifyContent="Start">
-                                    <Button Text="Verify Identity" Style="{StaticResource SmallButton}" Margin="0,4,6,0" Clicked="OnVerifyIdentityClicked" />
-                                    <Button Text="Reject Identity" Style="{StaticResource SmallDangerButton}" Margin="0,4,6,0" Clicked="OnRejectIdentityClicked" />
+                                    <Button Text="View Details" Style="{StaticResource SmallButton}" Margin="0,4,6,0" Clicked="OnUserTapped" />
+                                    <Button Text="Verify Identity" IsVisible="{Binding CanVerifyIdentity}" Style="{StaticResource SmallButton}" Margin="0,4,6,0" Clicked="OnVerifyIdentityClicked" />
+                                    <Button Text="{Binding RejectIdentityText}" IsVisible="{Binding CanRejectIdentity}" Style="{StaticResource SmallDangerButton}" Margin="0,4,6,0" Clicked="OnRejectIdentityClicked" />
                                     <Button Text="Activate / Deactivate" Style="{StaticResource SmallButton}" Margin="0,4,6,0" Clicked="OnToggleActiveClicked" />
                                     <Button Text="Buyer / Dealer Role" Style="{StaticResource SmallButton}" Margin="0,4,6,0" Clicked="OnRoleClicked" />
                                 </FlexLayout>

@@ -25,9 +25,9 @@
                 <VerticalStackLayout Spacing="6">
                     <Label Text="How token money works" Style="{StaticResource SubheadingLabel}" />
                     <Label Text="1. Joining only reserves your seat. Status: TokenPending. No money is marked paid." />
-                    <Label Text="2. Pay token by bank transfer and upload proof in Bookings." />
-                    <Label Text="3. Admin views proof. Only then token becomes Held and receipt is issued." />
-                    <Label Text="4. Held token is refundable if you cancel before price lock, or Admin cancels/expires the deal. Refund flow: Requested, Approved, Paid to your bank." />
+                    <Label Text="2. Admin confirms your join. No proof upload is needed." />
+                    <Label Text="3. Token stays TokenPending. No money is marked paid and no receipt is issued yet." />
+                    <Label Text="4. You can cancel before price lock. If token money is ever Held, refund flow is: Requested, Approved, Paid to your bank." />
                     <Label Text="5. Car price is paid to the dealer by pay order, never to a personal account." />
                     <Label Text="Dealer sees group count first. Your phone/CNIC are not shared for quotes." Style="{StaticResource MutedLabel}" />
                 </VerticalStackLayout>

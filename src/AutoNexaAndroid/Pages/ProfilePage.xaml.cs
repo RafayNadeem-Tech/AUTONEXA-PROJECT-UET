@@ -16,8 +16,7 @@ namespace AutoNexaAndroid.Pages
         {
             LoadingIndicator.IsRunning = LoadingIndicator.IsVisible = true;
             var userTask = ApiClient.Get<UserDto>("api/auth/me");
-            var referralTask = ApiClient.Get<ReferralDto>("api/my/referral");
-            await Task.WhenAll(userTask, referralTask);
+            await userTask;
             LoadingIndicator.IsRunning = LoadingIndicator.IsVisible = false;
             PullRefresh.IsRefreshing = false;
             var (ok, message, user) = userTask.Result;
@@ -34,11 +33,6 @@ namespace AutoNexaAndroid.Pages
             AdminButton.IsVisible = user.Role == "Admin";
             DealerButton.IsVisible = user.Role == "Dealer";
             PushLabel.Text = PushService.StatusText;
-            var (_, _, referral) = referralTask.Result;
-            ReferralLabel.Text = referral == null ? ""
-                : "Your code: " + referral.ReferralCode +
-                  "  |  Referred users: " + referral.ReferredUsers +
-                  "\n" + referral.BenefitStatus;
         }
 
         private async void OnPullRefresh(object sender, EventArgs e) => await Load();
@@ -64,19 +58,6 @@ namespace AutoNexaAndroid.Pages
             => await Navigation.PushAsync(new SecurityPage());
         private async void OnTermsClicked(object sender, EventArgs e)
             => await Navigation.PushAsync(new TermsPage());
-        private async void OnShareInviteClicked(object sender, EventArgs e)
-        {
-            var (_, _, referral) = await ApiClient.Get<ReferralDto>("api/my/referral");
-            if (referral == null)
-            {
-                Ui.SetStatus(StatusLabel, "Referral code not available.", StatusKind.Warning);
-                return;
-            }
-            await Share.Default.RequestAsync(new ShareTextRequest
-            {
-                Title = "Invite to AutoNexa", Text = referral.InviteText
-            });
-        }
         private async void OnLogoutClicked(object sender, EventArgs e)
         {
             await ApiClient.Post<MessageDto>("api/auth/logout", new { });

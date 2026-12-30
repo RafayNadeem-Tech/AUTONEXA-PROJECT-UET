@@ -894,7 +894,7 @@ UPDATE Payments p
     public UserRow? GetUserByEmail(string email)
     {
         using var c = Open(); using var cmd = c.CreateCommand();
-        cmd.CommandText = "SELECT UserId,FullName,Email,PhoneNumber,PasswordHash,Salt,IsEmailVerified,Role,IsActive,COALESCE(CnicMasked,''),IdentityStatus,COALESCE(ReferralCode,''),ReferredByUserId FROM Users WHERE Email=@e";
+        cmd.CommandText = "SELECT UserId,FullName,Email,PhoneNumber,PasswordHash,Salt,IsEmailVerified,Role,IsActive,COALESCE(NULLIF(Cnic,''),CnicMasked,''),IdentityStatus,COALESCE(ReferralCode,''),ReferredByUserId FROM Users WHERE Email=@e";
         Add(cmd, "@e", email.Trim().ToLowerInvariant());
         using var r = cmd.ExecuteReader();
         return r.Read() ? ReadUser(r) : null;
@@ -903,7 +903,7 @@ UPDATE Payments p
     public UserRow? GetUserById(int id)
     {
         using var c = Open(); using var cmd = c.CreateCommand();
-        cmd.CommandText = "SELECT UserId,FullName,Email,PhoneNumber,PasswordHash,Salt,IsEmailVerified,Role,IsActive,COALESCE(CnicMasked,''),IdentityStatus,COALESCE(ReferralCode,''),ReferredByUserId FROM Users WHERE UserId=@id";
+        cmd.CommandText = "SELECT UserId,FullName,Email,PhoneNumber,PasswordHash,Salt,IsEmailVerified,Role,IsActive,COALESCE(NULLIF(Cnic,''),CnicMasked,''),IdentityStatus,COALESCE(ReferralCode,''),ReferredByUserId FROM Users WHERE UserId=@id";
         Add(cmd, "@id", id);
         using var r = cmd.ExecuteReader();
         return r.Read() ? ReadUser(r) : null;
@@ -915,19 +915,25 @@ UPDATE Payments p
         S(r, 9), S(r, 10), S(r, 11),
         r.IsDBNull(12) ? null : I(r, 12));
 
-    public List<UserRow> ListUsers(int page = 1, int pageSize = 50, string search = null)
+    // identity filter: "Pending" (needs Admin review), "Verified"
+    // (already verified people, segregated list) or null = all users.
+    public List<UserRow> ListUsers(int page = 1, int pageSize = 50, string search = null,
+        string identity = null)
     {
         var list = new List<UserRow>();
         using var c = Open(); using var cmd = c.CreateCommand();
-        cmd.CommandText = "SELECT UserId,FullName,Email,PhoneNumber,PasswordHash,Salt,IsEmailVerified,Role,IsActive,COALESCE(CnicMasked,''),IdentityStatus,COALESCE(ReferralCode,''),ReferredByUserId FROM Users WHERE (@q='' OR FullName LIKE CONCAT('%',@q,'%') OR Email LIKE CONCAT('%',@q,'%')) ORDER BY UserId LIMIT @lim OFFSET @off";
+        cmd.CommandText = "SELECT UserId,FullName,Email,PhoneNumber,PasswordHash,Salt,IsEmailVerified,Role,IsActive,COALESCE(NULLIF(Cnic,''),CnicMasked,''),IdentityStatus,COALESCE(ReferralCode,''),ReferredByUserId FROM Users WHERE (@q='' OR FullName LIKE CONCAT('%',@q,'%') OR Email LIKE CONCAT('%',@q,'%')) AND (@identity='' OR IdentityStatus=@identity) ORDER BY UserId LIMIT @lim OFFSET @off";
         Add(cmd, "@q", (search ?? "").Replace("%","").Replace("_",""));
+        Add(cmd, "@identity", identity is "Pending" or "Verified" ? identity : "");
         Add(cmd, "@lim", Math.Clamp(pageSize,1,50));
         Add(cmd, "@off", (Math.Max(1,page)-1) * Math.Clamp(pageSize,1,50));
         using var r = cmd.ExecuteReader();
         while (r.Read()) list.Add(ReadUser(r));
         return list;
     }
-    public long CountUsers() => ScalarLong("SELECT COUNT(*) FROM Users");
+    public long CountUsers(string identity = null) => ScalarLong(
+        "SELECT COUNT(*) FROM Users WHERE (@identity='' OR IdentityStatus=@identity)",
+        ("@identity", identity is "Pending" or "Verified" ? identity : ""));
 
     public void MarkEmailVerified(int userId)
         => Execute("UPDATE Users SET IsEmailVerified=1 WHERE UserId=@id", ("@id", userId));
@@ -1326,11 +1332,14 @@ UPDATE Payments p
         return list;
     }
 
-    public List<BookingRow> ListAllBookings(int page = 1, int pageSize = 50)
+    public List<BookingRow> ListAllBookings(int page = 1, int pageSize = 50,
+        string status = null)
     {
         var list = new List<BookingRow>();
         using var c = Open(); using var cmd = c.CreateCommand();
-        cmd.CommandText = BookingSelect + " ORDER BY b.BookingId DESC LIMIT @lim OFFSET @off";
+        cmd.CommandText = BookingSelect +
+            " WHERE (@status='' OR b.Status=@status) ORDER BY b.BookingId DESC LIMIT @lim OFFSET @off";
+        Add(cmd, "@status", status ?? "");
         Add(cmd, "@lim", Math.Clamp(pageSize,1,50));
         Add(cmd, "@off", (Math.Max(1,page)-1) * Math.Clamp(pageSize,1,50));
         using var r = cmd.ExecuteReader();
@@ -1346,6 +1355,33 @@ UPDATE Payments p
         Add(cmd, "@id", bookingId);
         using var r = cmd.ExecuteReader();
         return r.Read() ? ReadBooking(r) : null;
+    }
+
+    // Admin confirms a buyer's join directly (payment-proof upload is
+    // temporarily removed). Honest states: Booking -> Confirmed, but
+    // Token stays TokenPending and Payment stays PendingVerification.
+    // NO money is marked paid/held and NO receipt is issued.
+    // Idempotent: confirming an already Confirmed booking changes
+    // nothing and returns "AlreadyConfirmed".
+    public string AdminConfirmBooking(int bookingId)
+    {
+        return InTransaction((c, tx) =>
+        {
+            LockRow(c, tx, "SELECT BookingId FROM Bookings WHERE BookingId=@id FOR UPDATE",
+                ("@id", bookingId));
+            string status = Convert.ToString(ScalarText(c, tx,
+                "SELECT Status FROM Bookings WHERE BookingId=@id",
+                ("@id", bookingId)) ?? "");
+            if (status == "") throw new InvalidOperationException("Booking not found.");
+            if (status == "Confirmed") return "AlreadyConfirmed";
+            if (status != "TokenPending")
+                throw new InvalidOperationException(
+                    "Only a TokenPending join can be confirmed. Current status: " + status + ".");
+            Exec(c, tx, @"UPDATE Bookings SET Status='Confirmed',TokenDeadline=NULL,
+                UpdatedDate=@d WHERE BookingId=@id AND Status='TokenPending'",
+                ("@d", DateTime.UtcNow.ToString("o")), ("@id", bookingId));
+            return "Confirmed";
+        });
     }
 
     // Returns refundId, or 0 when no verified money was held (pending only).
@@ -1677,7 +1713,7 @@ UPDATE Payments p
         // pass 7 days from creation (M9).
         using var c = Open(); using var cmd = c.CreateCommand();
         cmd.CommandText = @"SELECT u.UserId,u.FullName,u.Email,u.PhoneNumber,u.PasswordHash,u.Salt,
-                u.IsEmailVerified,u.Role,u.IsActive,COALESCE(u.CnicMasked,''),u.IdentityStatus,
+                u.IsEmailVerified,u.Role,u.IsActive,COALESCE(NULLIF(u.Cnic,''),u.CnicMasked,''),u.IdentityStatus,
                 COALESCE(u.ReferralCode,''),u.ReferredByUserId,s.ExpiryTime,COALESCE(s.CreatedDate,'')
             FROM Sessions s JOIN Users u ON u.UserId=s.UserId
             WHERE s.TokenHash=@h AND s.ExpiryTime>@now";
@@ -1732,9 +1768,9 @@ UPDATE Payments p
         return list;
     }
 
-    public void SubmitCnic(int userId, string cnicHash, string cnicMasked)
-        => Execute("UPDATE Users SET CnicHash=@h,CnicMasked=@m,IdentityStatus='Pending' WHERE UserId=@id",
-            ("@h", cnicHash), ("@m", cnicMasked), ("@id", userId));
+    public void SubmitCnic(int userId, string cnicHash, string cnicMasked, string cnicFull = null)
+        => Execute("UPDATE Users SET CnicHash=@h,CnicMasked=@m,Cnic=@f,IdentityStatus='Pending' WHERE UserId=@id",
+            ("@h", cnicHash), ("@m", cnicMasked), ("@f", (object)cnicFull ?? DBNull.Value), ("@id", userId));
 
     public bool CnicHashUsedByOther(string cnicHash, int userId)
         => ScalarLong("SELECT COUNT(*) FROM Users WHERE CnicHash=@h AND UserId<>@id",

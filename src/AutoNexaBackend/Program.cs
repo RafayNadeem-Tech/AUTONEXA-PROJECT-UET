@@ -16,6 +16,9 @@ using Microsoft.AspNetCore.RateLimiting;
 //   $env:AUTONEXA_ADMIN_PHONE="+92..."; $env:AUTONEXA_ADMIN_PASSWORD="..."
 //   dotnet run --project src/AutoNexaBackend -- create-admin
 // Reset Admin pw:  dotnet run --project src/AutoNexaBackend -- reset-admin-password
+// Test buyer:      dotnet run --project src/AutoNexaBackend -- create-test-buyer
+//   (email/password from AUTONEXA_TEST_BUYER_* env vars, chosen at setup
+//   time on the laptop; normally run by 5-SETUP-TEST-DATA.ps1)
 // Secrets ONLY in environment variables, never in code or zip.
 
 if (args.Length == 1 && args[0] == "check-smtp")
@@ -57,6 +60,28 @@ if (args.Length > 0 && args[0] == "create-admin")
         Environment.GetEnvironmentVariable("AUTONEXA_ADMIN_EMAIL") ?? "",
         Environment.GetEnvironmentVariable("AUTONEXA_ADMIN_PHONE") ?? "",
         Environment.GetEnvironmentVariable("AUTONEXA_ADMIN_PASSWORD") ?? "");
+    Console.WriteLine(message);
+    return ok ? 0 : 1;
+}
+if (args.Length > 0 && args[0] == "create-test-buyer")
+{
+    var (ok, message) = auth.CreateTestBuyerFromTerminal(
+        Environment.GetEnvironmentVariable("AUTONEXA_TEST_BUYER_EMAIL") ?? "",
+        Environment.GetEnvironmentVariable("AUTONEXA_TEST_BUYER_PASSWORD") ?? "",
+        Environment.GetEnvironmentVariable("AUTONEXA_TEST_BUYER_RESET_PASSWORD") == "true");
+    Console.WriteLine(message);
+    return ok ? 0 : 1;
+}
+if (args.Length > 0 && args[0] == "create-sample-account")
+{
+    var (ok, message) = auth.CreateSampleAccountFromTerminal(
+        Environment.GetEnvironmentVariable("AUTONEXA_SAMPLE_EMAIL") ?? "",
+        Environment.GetEnvironmentVariable("AUTONEXA_SAMPLE_PASSWORD") ?? "",
+        Environment.GetEnvironmentVariable("AUTONEXA_SAMPLE_NAME") ?? "",
+        Environment.GetEnvironmentVariable("AUTONEXA_SAMPLE_ROLE") ?? "Buyer",
+        Environment.GetEnvironmentVariable("AUTONEXA_SAMPLE_IDENTITY") ?? "NotSubmitted",
+        Environment.GetEnvironmentVariable("AUTONEXA_SAMPLE_ACTIVE") != "false",
+        Environment.GetEnvironmentVariable("AUTONEXA_SAMPLE_EMAIL_VERIFIED") != "false");
     Console.WriteLine(message);
     return ok ? 0 : 1;
 }

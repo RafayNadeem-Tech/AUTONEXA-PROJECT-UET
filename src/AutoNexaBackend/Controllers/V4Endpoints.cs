@@ -241,54 +241,14 @@ public static class V4Endpoints
             return Results.File(path, proof.ContentType, proof.FileName);
         });
 
-        // Multipart proof upload (preferred; base64 endpoint stays for compatibility).
-        app.MapPost("/api/my/payment-proof/upload", async (HttpRequest request) =>
+        // Payment proof upload: TEMPORARILY REMOVED (see
+        // FeatureEndpoints). Admin confirms joins directly.
+        app.MapPost("/api/my/payment-proof/upload", (HttpRequest request) =>
         {
             var user = ApiHelpers.CurrentUser(request, auth);
             if (user == null) return ApiHelpers.Unauthorized();
-            if (!request.HasFormContentType)
-                return ApiHelpers.Error("Upload proof as form data (multipart).");
-            var form = await request.ReadFormAsync();
-            int.TryParse(form["bookingId"], out int bookingId);
-            string purpose = form["purpose"] == "PayOrder" ? "PayOrder" : "Token";
-            var booking = db.GetBooking(bookingId);
-            if (booking == null) return ApiHelpers.Error("Booking not found.", 404);
-            if (booking.BuyerId != user.UserId) return ApiHelpers.Forbidden("the booking owner");
-            if (booking.Status == "Cancelled")
-                return ApiHelpers.Error("Booking is cancelled. Proof cannot be uploaded.");
-            if (db.CountPendingProofs(bookingId) >= 5 || db.CountProofs(bookingId) >= 20)
-                return ApiHelpers.Error("Proof limit reached for this booking (5 pending / 20 total). " +
-                    "Wait for Admin review.");
-            if (db.UploadQuotaReached())
-                return ApiHelpers.Error("Server upload storage is full. Contact the host admin.");
-            // Bind proof to the exact pending payment + expected amount (H4).
-            var (paymentId, expected) = db.PendingPaymentFor(bookingId, purpose);
-            if (paymentId == 0)
-                return ApiHelpers.Error(purpose == "PayOrder"
-                    ? "Record the pay order first, then upload its proof."
-                    : "No pending token payment found for this booking.");
-            var file = form.Files.GetFile("file") ?? form.Files.FirstOrDefault();
-            var saved = await FileStorage.SaveFormFile(file, "proofs", allowPdf: true);
-            if (!saved.Ok) return ApiHelpers.Error(saved.Message);
-            int proofId;
-            try
-            {
-                proofId = db.InsertPaymentProof(bookingId, user.UserId,
-                    Path.GetFileName(file.FileName), saved.ContentType, saved.Size,
-                    saved.StoredName, purpose, paymentId, saved.Sha256, expected);
-            }
-            catch (InvalidOperationException ex)
-            {
-                FileStorage.DeleteStored(saved.StoredName);
-                return ApiHelpers.Error(ex.Message);
-            }
-            db.Audit(user.UserId, "PaymentProofUploaded", "Proof " + proofId + " booking " + bookingId + " " + purpose);
-            return Results.Json(new
-            {
-                message = "Payment proof uploaded. Admin will view and verify it. " +
-                    "Money is not marked paid until verification.",
-                proofId
-            });
+            return ApiHelpers.Error("Payment proof upload is removed for now. " +
+                "Admin confirms your join directly. No money is marked paid.", 410);
         }).DisableAntiforgery();
 
         // ---------- Dealer documents ----------

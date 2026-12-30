@@ -7,7 +7,8 @@ using Microsoft.Maui.Storage;
 
 namespace AutoNexaAndroid.Pages
 {
-    // Bookings: one primary next step + More. Proof upload is multipart.
+    // Bookings: one primary next step + More. No proof upload:
+    // Admin confirms the join directly.
     public partial class MyBookingsPage : ContentPage
     {
         private readonly ObservableCollection<BookingDto> bookings = new ObservableCollection<BookingDto>();
@@ -69,49 +70,6 @@ namespace AutoNexaAndroid.Pages
 
         private BookingDto FromButton(object sender)
             => (sender as Button)?.BindingContext as BookingDto;
-
-        private readonly BusyGuard uploadGuard = new();
-        private async void OnUploadProofClicked(object sender, EventArgs e)
-        {
-            var booking = FromButton(sender);
-            if (booking == null) return;
-            if (!booking.CanUpload || !uploadGuard.TryEnter()) return;
-            try
-            {
-                string purpose = booking.Status == "PayOrderPending" ? "PayOrder" : "Token";
-                var file = await FilePicker.Default.PickAsync(new PickOptions
-                {
-                    PickerTitle = "Select " + purpose + " proof (JPG, PNG, WebP or PDF, max 5 MB)",
-                    FileTypes = new FilePickerFileType(new Dictionary<DevicePlatform, IEnumerable<string>>
-                    {
-                        { DevicePlatform.Android, new[] { "image/jpeg", "image/png", "image/webp", "application/pdf" } }
-                    })
-                });
-                if (file == null) return;
-                Ui.SetStatus(StatusLabel, "Uploading " + purpose + " proof...");
-                using var stream = await file.OpenReadAsync();
-                string contentType = file.ContentType ?? "application/octet-stream";
-                var (ok, message, _) = await ApiClient.Upload(
-                    "api/my/payment-proof/upload",
-                    new Dictionary<string, string>
-                    {
-                        ["bookingId"] = booking.BookingId.ToString(),
-                        ["purpose"] = purpose
-                    },
-                    new List<(string, string, string, Stream)>
-                    {
-                        ("file", file.FileName, contentType, stream)
-                    });
-                Ui.SetStatus(StatusLabel, message, ok ? StatusKind.Success : StatusKind.Error);
-                if (ok) await LoadAsync(reset: true);
-            }
-            catch (OperationCanceledException) { }
-            catch (Exception)
-            {
-                Ui.SetStatus(StatusLabel, "Could not open or upload the file. Choose a readable file and try again.", StatusKind.Error);
-            }
-            finally { uploadGuard.Exit(); }
-        }
 
         private async void OnMoreClicked(object sender, EventArgs e)
         {

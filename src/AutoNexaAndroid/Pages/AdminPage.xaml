@@ -50,13 +50,13 @@
                     </VerticalStackLayout>
                 </Border>
                 <VerticalStackLayout Spacing="0">
-                        <Border Style="{StaticResource MenuRowCard}"><Button Text="Money: Proofs, Refunds, Payments  &gt;" Style="{StaticResource HubRowButton}" Clicked="OnMoneyClicked" /></Border>
+                        <Border Style="{StaticResource MenuRowCard}"><Button Text="Joins &amp; Money: Confirm Joins, Refunds, Payments  &gt;" Style="{StaticResource HubRowButton}" Clicked="OnMoneyClicked" /></Border>
                         <Border Style="{StaticResource MenuRowCard}"><Button Text="Cars &amp; Deals  &gt;" Style="{StaticResource HubRowButton}" Clicked="OnCarsDealsClicked" /></Border>
                         <Border Style="{StaticResource MenuRowCard}"><Button Text="Users &amp; Identity  &gt;" Style="{StaticResource HubRowButton}" Clicked="OnUsersClicked" /></Border>
                         <Border Style="{StaticResource MenuRowCard}"><Button Text="Support &amp; Dealer Applications  &gt;" Style="{StaticResource HubRowButton}" Clicked="OnSupportClicked" /></Border>
                         <Border Style="{StaticResource MenuRowCard}"><Button Text="Bookings, Inspection, Audit  &gt;" Style="{StaticResource HubRowButton}" Clicked="OnMoreClicked" /></Border>
                 </VerticalStackLayout>
-                <Label Text="Money rule: verify proof first. Receipt only after verification. Refund: Requested, Approved, Paid."
+                <Label Text="Join rule: Admin confirms join directly. No proof upload. Token stays pending, no money marked paid."
                        Style="{StaticResource CaptionLabel}" />
             </VerticalStackLayout>
         </ScrollView>

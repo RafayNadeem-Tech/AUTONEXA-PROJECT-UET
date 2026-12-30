@@ -8,12 +8,15 @@ namespace AutoNexaAndroid.Pages
         public IdentityPage()
         {
             InitializeComponent(); Ui.ApplyLanguage(this);
+            CnicInput.Attach(CnicEntry);
             StatusTextLabel.Text = ApiClient.CurrentUser?.IdentityText ?? "";
         }
         private async void OnSubmitClicked(object sender, EventArgs e)
         {
+            if (!CnicInput.IsValid(CnicEntry.Text))
+            { Ui.SetStatus(StatusLabel, CnicInput.ExampleMessage, StatusKind.Warning); return; }
             var (ok, message, _) = await ApiClient.Post<MessageDto>("api/my/cnic",
-                new { cnic = (CnicEntry.Text ?? "").Trim() });
+                new { cnic = CnicInput.Format(CnicEntry.Text) });
             Ui.SetStatus(StatusLabel, message, ok ? StatusKind.Success : StatusKind.Error);
             if (ok)
             {

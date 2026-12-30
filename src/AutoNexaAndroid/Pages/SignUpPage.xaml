@@ -29,9 +29,7 @@
                         SemanticProperties.Description="Show password"
                         Clicked="OnToggleConfirmEntryClicked" /></Grid></Border>
             <Label Text="CNIC (optional now, required before joining a deal)" Style="{StaticResource FieldLabel}" />
-            <Border Style="{StaticResource InputBorder}"><Entry x:Name="CnicEntry" Placeholder="13 digits with dashes" Keyboard="Numeric" ReturnType="Next" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" SemanticProperties.Description="CNIC number" /></Border>
-            <Label Text="Referral code (optional)" Style="{StaticResource FieldLabel}" />
-            <Border Style="{StaticResource InputBorder}"><Entry x:Name="ReferralEntry" Placeholder="ANX-0001" ReturnType="Done" IsSpellCheckEnabled="False" SemanticProperties.Description="Referral code" /></Border>
+            <Border Style="{StaticResource InputBorder}"><Entry x:Name="CnicEntry" Placeholder="35202-1234567-1 (type 13 digits)" Keyboard="Numeric" MaxLength="15" ReturnType="Next" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" SemanticProperties.Description="CNIC number" /></Border>
             <ActivityIndicator x:Name="LoadingIndicator" IsRunning="False" IsVisible="False" />
             <Label x:Name="StatusLabel" Text="" IsVisible="False" />
             <Button x:Name="SubmitButton" Text="Sign Up and Email OTP" Clicked="OnSignUpClicked" />

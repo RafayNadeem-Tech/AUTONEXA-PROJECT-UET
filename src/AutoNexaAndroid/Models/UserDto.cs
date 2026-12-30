@@ -29,4 +29,10 @@ public class UserDto : DtoBase
     public string StatusText => (IsActive ? "Active" : "Deactivated") + "  |  " +
         (IsEmailVerified ? "Email verified" : "Email NOT verified");
     public string RoleText => Role + "  |  " + Email;
+    // Segregated Admin lists: Verify only for Pending, never again
+    // for Verified people. Reject/Unverify stays available.
+    public bool CanVerifyIdentity => IdentityStatus == "Pending";
+    public bool CanRejectIdentity => IdentityStatus is "Pending" or "Verified";
+    public string RejectIdentityText => IdentityStatus == "Verified"
+        ? "Unverify Identity" : "Reject Identity";
 }

@@ -14,7 +14,7 @@
             <Label Text="Identity and dealers" Style="{StaticResource HeadingLabel}" />
             <Label Text="CNIC format is checked and Admin reviews it manually. This is not a NADRA check until a real NADRA service is connected. Dealers are approved only after Admin reviews documents. Dealer sees group count first; your phone/CNIC are not shared for quoting." />
             <Label Text="Privacy" Style="{StaticResource HeadingLabel}" />
-            <Label Text="Password is stored as a strong hash. OTP and CNIC hashes use a server secret. CNIC is shown masked; Admin sees masked CNIC only. Payment proofs and dealer documents are stored on the AutoNexa server and opened only by owner/Admin. Data is used to run deals, payments, delivery and support." />
+            <Label Text="Password is stored as a strong hash. OTP and CNIC hashes use a server secret. CNIC is shown masked; Admin sees masked CNIC only. Dealer documents are stored on the AutoNexa server and opened only by owner/Admin. Payment proof upload is removed for now; Admin confirms joins directly and token stays pending. Data is used to run deals, payments, delivery and support." />
             <Label Text="Account deletion" Style="{StaticResource HeadingLabel}" />
             <Label Text="Profile, Security, Delete Account. Confirm with password and emailed OTP. Active booking, held token or refund must finish first so money is not lost. Financial records that must be kept are anonymised." />
             <Label Text="Safety" Style="{StaticResource HeadingLabel}" />

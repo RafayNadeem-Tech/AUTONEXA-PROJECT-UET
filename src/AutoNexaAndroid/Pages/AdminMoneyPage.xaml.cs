@@ -5,32 +5,33 @@ using Microsoft.Maui.Controls;
 
 namespace AutoNexaAndroid.Pages
 {
-    // Admin money queues. One visible list at a time for smoothness.
+    // Admin joins + money queues. One visible list at a time.
+    // Joins: confirm TokenPending joins directly (no proof upload).
     public partial class AdminMoneyPage : ContentPage
     {
-        private readonly ObservableCollection<PaymentProofDto> proofs = new ObservableCollection<PaymentProofDto>();
+        private readonly ObservableCollection<BookingDto> joins = new ObservableCollection<BookingDto>();
         private readonly ObservableCollection<RefundDto> refunds = new ObservableCollection<RefundDto>();
         private readonly ObservableCollection<PaymentDto> payments = new ObservableCollection<PaymentDto>();
         private readonly ObservableCollection<CancellationDto> cancels = new ObservableCollection<CancellationDto>();
         private readonly BusyGuard guard = new BusyGuard();
-        private string mode = "Proofs";
+        private string mode = "Joins";
         public AdminMoneyPage() { InitializeComponent(); Ui.ApplyLanguage(this);
-            ProofsList.ItemsSource = proofs; RefundsList.ItemsSource = refunds; PaymentsList.ItemsSource = payments; CancelsList.ItemsSource = cancels; }
+            JoinsList.ItemsSource = joins; RefundsList.ItemsSource = refunds; PaymentsList.ItemsSource = payments; CancelsList.ItemsSource = cancels; }
         protected override async void OnAppearing() { base.OnAppearing(); await Load(); }
         private void Show(string next)
-        { mode = next; ProofsList.IsVisible = next == "Proofs"; RefundsList.IsVisible = next == "Refunds"; PaymentsList.IsVisible = next == "Payments"; CancelsList.IsVisible = next == "Cancels";
-          ProofsChip.Style = (Style)Application.Current.Resources[next == "Proofs" ? "ChipSelectedButton" : "ChipButton"];
+        { mode = next; JoinsList.IsVisible = next == "Joins"; RefundsList.IsVisible = next == "Refunds"; PaymentsList.IsVisible = next == "Payments"; CancelsList.IsVisible = next == "Cancels";
+          JoinsChip.Style = (Style)Application.Current.Resources[next == "Joins" ? "ChipSelectedButton" : "ChipButton"];
           RefundsChip.Style = (Style)Application.Current.Resources[next == "Refunds" ? "ChipSelectedButton" : "ChipButton"];
           PaymentsChip.Style = (Style)Application.Current.Resources[next == "Payments" ? "ChipSelectedButton" : "ChipButton"];
           CancelsChip.Style = (Style)Application.Current.Resources[next == "Cancels" ? "ChipSelectedButton" : "ChipButton"]; }
         private async Task Load()
         { LoadingIndicator.IsRunning = LoadingIndicator.IsVisible = true;
-          if (mode == "Proofs") { var (ok,m,d)=await ApiClient.Get<List<PaymentProofDto>>("api/admin/payment-proofs?page=1&pageSize=50"); Finish(ok,m); proofs.Clear(); if(d!=null) foreach(var x in d) proofs.Add(x); }
+          if (mode == "Joins") { var (ok,m,d)=await ApiClient.Get<List<BookingDto>>("api/admin/bookings?page=1&pageSize=50&status=TokenPending"); Finish(ok,m); joins.Clear(); if(d!=null) foreach(var x in d) joins.Add(x); }
           else if (mode == "Refunds") { var (ok,m,d)=await ApiClient.Get<List<RefundDto>>("api/admin/refunds?page=1&pageSize=50"); Finish(ok,m); refunds.Clear(); if(d!=null) foreach(var x in d) refunds.Add(x); }
           else if (mode == "Cancels") { var (ok,m,d)=await ApiClient.Get<List<CancellationDto>>("api/admin/cancellation-requests?page=1&pageSize=50"); Finish(ok,m); cancels.Clear(); if(d!=null) foreach(var x in d) cancels.Add(x); }
           else { var (ok,m,d)=await ApiClient.Get<List<PaymentDto>>("api/admin/pending-payments?page=1&pageSize=50"); Finish(ok,m); payments.Clear(); if(d!=null) foreach(var x in d) payments.Add(x); } }
         private void Finish(bool ok,string m){ LoadingIndicator.IsRunning=LoadingIndicator.IsVisible=false; PullRefresh.IsRefreshing=false; Ui.SetStatus(StatusLabel, ok?"":m, StatusKind.Error); }
-        private async void OnProofsClicked(object s,EventArgs e){ Show("Proofs"); await Load(); }
+        private async void OnJoinsClicked(object s,EventArgs e){ Show("Joins"); await Load(); }
         private async void OnRefundsClicked(object s,EventArgs e){ Show("Refunds"); await Load(); }
         private async void OnPaymentsClicked(object s,EventArgs e){ Show("Payments"); await Load(); }
         private async void OnCancelsClicked(object s,EventArgs e){ Show("Cancels"); await Load(); }
@@ -38,9 +39,8 @@ namespace AutoNexaAndroid.Pages
         private async Task Act(string path, object body, string title, string text)
         { if(!await Ui.Confirm(this,title,text,"Yes","Cancel")) return; if(!guard.TryEnter()) return;
           try{ var(ok,m,_)=await ApiClient.Post<MessageDto>(path,body); Ui.SetStatus(StatusLabel,m,ok?StatusKind.Success:StatusKind.Error); if(ok) await Load(); } finally{guard.Exit();} }
-        private async void OnViewProofClicked(object s,EventArgs e){ if(((Button)s).BindingContext is PaymentProofDto p) await Navigation.PushAsync(new ProofViewerPage("Payment proof #"+p.ProofId,"api/payment-proofs/"+p.ProofId+"/file",p.FileName)); }
-        private async void OnVerifyProofClicked(object s,EventArgs e){ if(((Button)s).BindingContext is PaymentProofDto p) await Act("api/admin/payment-proofs/"+p.ProofId+"/review",new{note="Verified"},"Verify proof?","Only verify if money really reached the bank. Receipt will issue after this."); }
-        private async void OnRejectProofClicked(object s,EventArgs e){ if(((Button)s).BindingContext is PaymentProofDto p) await Act("api/admin/payment-proofs/"+p.ProofId+"/review",new{note="Rejected"},"Reject proof?","Buyer can upload a correct proof again. No money will be marked paid."); }
+        private async void OnConfirmJoinClicked(object s,EventArgs e){ if(((Button)s).BindingContext is BookingDto b) await Act("api/admin/bookings/"+b.BookingId+"/confirm-join",new{},"Confirm join?","Confirm "+b.BuyerName+" join for "+b.CarName+"? Token stays pending. No money is marked paid."); }
+        private async void OnCancelBookingClicked(object s,EventArgs e){ if(((Button)s).BindingContext is BookingDto b) await Act("api/admin/bookings/"+b.BookingId+"/cancel",new{},"Cancel booking?","Cancel "+b.BuyerName+" booking for "+b.CarName+"?"); }
         private async void OnRefundAccountClicked(object s,EventArgs e){ if(((Button)s).BindingContext is not RefundDto r) return;
             var(ok,m,d)=await ApiClient.Get<RefundAccountDto>("api/admin/refunds/"+r.RefundId+"/account");
             if(ok&&d!=null) await Ui.Alert(this,"Refund bank account",d.DetailText); else Ui.SetStatus(StatusLabel,m,StatusKind.Error); }

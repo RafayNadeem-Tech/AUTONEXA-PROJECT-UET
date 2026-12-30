@@ -46,7 +46,7 @@ namespace AutoNexaAndroid.Pages
                 if (ok)
                 {
                     await Ui.Alert(this, "Pay order recorded",
-                        message + "\n\nNow upload pay-order proof from Bookings.");
+                        message + "\n\nAdmin will confirm with you directly. No upload needed.");
                     await Navigation.PopAsync();
                 }
             }

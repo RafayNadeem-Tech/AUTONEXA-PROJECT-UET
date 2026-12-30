@@ -90,5 +90,5 @@ public class DealDto : DtoBase
     public string ShareText => "Join my AutoNexa group for " + CarName +
         ". Group price PKR " + GroupPrice.ToString("N0") + ", save PKR " +
         Saving.ToString("N0") + ". " + SeatsLeft + " seat(s) left, deadline " +
-        DeadlineDate + ". Token is refundable after proof verification.";
+        DeadlineDate + ". Admin confirms joins directly; token stays pending, no money marked paid.";
 }

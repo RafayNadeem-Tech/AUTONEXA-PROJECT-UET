@@ -20,3 +20,13 @@ data/
 *.db-journal
 test-results/
 demo/data3306/
+# Test-data setup: uploads/ and data/ above already cover copied car
+# pictures and the pepper file. Never commit local env/secret files
+# or generated SQL dumps from setup scripts.
+.env.*
+!.env.example
+*.local.ps1
+autonexa-test-data-*.sql
+
+# Locally generated sample-account passwords (setup script output)
+TEST-ACCOUNTS.txt

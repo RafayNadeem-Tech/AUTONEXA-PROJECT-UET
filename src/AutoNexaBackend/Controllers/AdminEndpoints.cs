@@ -56,9 +56,36 @@ public static class AdminEndpoints
             if (user == null) return ApiHelpers.Unauthorized();
             if (user.Role != "Admin") return ApiHelpers.Forbidden("Admin");
             var (page, size) = ApiHelpers.Paging(request);
-            request.HttpContext.Response.Headers["X-Total-Count"] = db.CountUsers().ToString();
-            return Results.Json(db.ListUsers(page, size, request.Query["search"])
+            string identity = request.Query["identity"];
+            request.HttpContext.Response.Headers["X-Total-Count"] =
+                db.CountUsers(identity).ToString();
+            return Results.Json(db.ListUsers(page, size, request.Query["search"], identity)
                 .Select(ApiHelpers.PublicUser));
+        });
+
+
+        // One-click Excel export: all user data as CSV (opens in Excel).
+        app.MapGet("/api/admin/users/export.csv", (HttpRequest request) =>
+        {
+            var user = ApiHelpers.CurrentUser(request, auth);
+            if (user == null) return ApiHelpers.Unauthorized();
+            if (user.Role != "Admin") return ApiHelpers.Forbidden("Admin");
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine("UserId,FullName,Email,Phone,Role,EmailVerified,Active,CNIC,IdentityStatus");
+            string Esc(string v) => "\"" + (v ?? "").Replace("\"", "\"\"") + "\"";
+            for (int page = 1; ; page++)
+            {
+                var rows = db.ListUsers(page, 50, "", "");
+                if (rows.Count == 0) break;
+                foreach (var u in rows)
+                    sb.AppendLine(string.Join(",", u.UserId, Esc(u.FullName), Esc(u.Email),
+                        Esc(u.PhoneNumber), Esc(u.Role), u.IsEmailVerified, u.IsActive,
+                        Esc(u.CnicMasked), Esc(u.IdentityStatus)));
+                if (rows.Count < 50) break;
+            }
+            db.Audit(user.UserId, "UsersExported", "Admin exported all users to Excel CSV");
+            return Results.File(System.Text.Encoding.UTF8.GetBytes(sb.ToString()),
+                "text/csv", "AutoNexa_Users.csv");
         });
 
         app.MapPost("/api/admin/users/{id:int}/verify", (int id, HttpRequest request) =>
@@ -266,12 +293,29 @@ public static class AdminEndpoints
             if (user == null) return ApiHelpers.Unauthorized();
             if (user.Role != "Admin") return ApiHelpers.Forbidden("Admin");
             var (page, size) = ApiHelpers.Paging(request);
-            return Results.Json(db.ListAllBookings(page, size).Select(b => new
+            return Results.Json(db.ListAllBookings(page, size, request.Query["status"]).Select(b => new
             {
                 bookingId = b.BookingId, buyerName = b.BuyerName, dealId = b.DealId,
                 carName = b.CarName, bookingDate = b.BookingDate, status = b.Status,
                 tokenAmount = b.TokenAmount, tokenStatus = b.TokenStatus, deliveryStage = b.DeliveryStage
             }));
+        });
+
+        // Admin confirms a join directly (proof upload removed for now).
+        app.MapPost("/api/admin/bookings/{id:int}/confirm-join", (int id, HttpRequest request) =>
+        {
+            var user = ApiHelpers.CurrentUser(request, auth);
+            if (user == null) return ApiHelpers.Unauthorized();
+            var (ok, message) = deals.AdminConfirmJoin(user, id);
+            return ok ? Results.Json(new { message }) : ApiHelpers.Error(message);
+        });
+
+        app.MapPost("/api/admin/bookings/{id:int}/cancel", (int id, HttpRequest request) =>
+        {
+            var user = ApiHelpers.CurrentUser(request, auth);
+            if (user == null) return ApiHelpers.Unauthorized();
+            var (ok, message) = deals.AdminCancelBooking(user, id);
+            return ok ? Results.Json(new { message }) : ApiHelpers.Error(message);
         });
     }
 }

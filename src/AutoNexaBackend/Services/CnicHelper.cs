@@ -22,6 +22,12 @@ public static class CnicHelper
         return d.Length == 13 ? d.Substring(0, 5) + "-*******-" + d.Substring(12, 1) : "***";
     }
 
+    public static string Format(string cnic)
+    {
+        string d = Digits(cnic);
+        return d.Length == 13 ? d.Substring(0, 5) + "-" + d.Substring(5, 7) + "-" + d.Substring(12, 1) : cnic;
+    }
+
     // HMAC with server pepper, not plain SHA-256 (CNIC has known structure).
     public static string Hash(string cnic) => HashPepper.Hmac("cnic", Digits(cnic));
 }

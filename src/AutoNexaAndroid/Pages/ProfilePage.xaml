@@ -36,9 +36,6 @@
                 </VerticalStackLayout>
                 <Border Style="{StaticResource GroupedPanel}">
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="Referral" Style="{StaticResource SubheadingLabel}" />
-                        <Label x:Name="ReferralLabel" Style="{StaticResource MutedLabel}" />
-                        <Button Text="Share Invite" Style="{StaticResource SecondaryButton}" Clicked="OnShareInviteClicked" />
                         <Label x:Name="PushLabel" Style="{StaticResource CaptionLabel}" />
                     </VerticalStackLayout>
                 </Border>

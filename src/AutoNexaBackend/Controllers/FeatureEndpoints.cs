@@ -47,6 +47,12 @@ public static class FeatureEndpoints
             if (req.Note is not ("Verified" or "Rejected"))
                 return ApiHelpers.Error("Review must be Verified or Rejected.");
             string status = req.Note;
+            // Idempotent: verifying an already Verified person (or
+            // rejecting an already Rejected one) changes nothing and
+            // sends no duplicate audit/notification.
+            if (target.IdentityStatus == status)
+                return Results.Json(new { message = "Identity is already " + status +
+                    ". Nothing changed." });
             if (status == "Verified" && !db.HasSubmittedCnic(id))
                 return ApiHelpers.Error("User has not submitted a CNIC yet. Cannot mark identity verified.");
             db.SetIdentityStatus(id, status);
@@ -184,47 +190,18 @@ public static class FeatureEndpoints
             catch (InvalidOperationException ex) { return ApiHelpers.Error(ex.Message); }
         });
 
-        // ---------- Payment proof upload (base64 compatibility path) ----------
-        // Preferred path is multipart: POST /api/my/payment-proof/upload
-        app.MapPost("/api/my/payment-proof", (ProofRequest req, HttpRequest request) =>
+        // ---------- Payment proof upload: TEMPORARILY REMOVED ----------
+        // Buyer joins a deal and Admin confirms the join directly
+        // (POST /api/admin/bookings/{id}/confirm-join). Upload endpoints
+        // answer 410 Gone; PaymentProofs table/history stays untouched
+        // so the feature can be restored later by re-enabling these
+        // two endpoints and the Upload Proof button in MyBookingsPage.
+        app.MapPost("/api/my/payment-proof", (HttpRequest request) =>
         {
             var user = ApiHelpers.CurrentUser(request, auth);
             if (user == null) return ApiHelpers.Unauthorized();
-            var booking = db.GetBooking(req.BookingId);
-            if (booking == null) return ApiHelpers.Error("Booking not found.", 404);
-            if (booking.BuyerId != user.UserId) return ApiHelpers.Forbidden("the booking owner");
-            if (booking.Status == "Cancelled")
-                return ApiHelpers.Error("Booking is cancelled. Proof cannot be uploaded.");
-            string purpose = req.Purpose == "PayOrder" ? "PayOrder" : "Token";
-            if (db.CountPendingProofs(req.BookingId) >= 5 || db.CountProofs(req.BookingId) >= 20)
-                return ApiHelpers.Error("Proof limit reached for this booking (5 pending / 20 total).");
-            if (db.UploadQuotaReached())
-                return ApiHelpers.Error("Server upload storage is full. Contact the host admin.");
-            var (paymentId, expected) = db.PendingPaymentFor(req.BookingId, purpose);
-            if (paymentId == 0)
-                return ApiHelpers.Error(purpose == "PayOrder"
-                    ? "Record the pay order first, then upload its proof."
-                    : "No pending token payment found for this booking.");
-            var saved = FileStorage.SaveBase64(req.Base64, "proofs", allowPdf: true);
-            if (!saved.Ok) return ApiHelpers.Error(saved.Message);
-            int proofId;
-            try
-            {
-                proofId = db.InsertPaymentProof(req.BookingId, user.UserId,
-                    Path.GetFileName(req.FileName ?? "proof"), saved.ContentType,
-                    saved.Size, saved.StoredName, purpose, paymentId, saved.Sha256, expected);
-            }
-            catch (InvalidOperationException ex)
-            {
-                FileStorage.DeleteStored(saved.StoredName);
-                return ApiHelpers.Error(ex.Message);
-            }
-            db.Audit(user.UserId, "PaymentProofUploaded", "Proof " + proofId + " booking " + req.BookingId + " " + purpose);
-            return Results.Json(new
-            {
-                message = "Payment proof uploaded. Admin will view and verify it. Money is not marked paid yet.",
-                proofId
-            });
+            return ApiHelpers.Error("Payment proof upload is removed for now. " +
+                "Admin confirms your join directly. No money is marked paid.", 410);
         });
 
         app.MapGet("/api/my/payment-proofs", (HttpRequest request) =>
@@ -508,10 +485,10 @@ public static class FeatureEndpoints
                 "Agreement version: 4.0 (20 Dec 2026)\n" +
                 "Token amount: PKR " + booking.TokenAmount.ToString("N0") +
                 " (status: " + booking.TokenStatus + ")\n" +
-                "Receipt: " + (receipt == null ? "Not issued yet (only after proof verification)" : receipt.ReceiptNumber) + "\n" +
+                "Receipt: " + (receipt == null ? "Not issued (Admin confirms join; token pending, no money marked paid)" : receipt.ReceiptNumber) + "\n" +
                 "Booking status: " + booking.Status + " | Delivery stage: " + booking.DeliveryStage + "\n\n" +
                 "REFUND RULES\n" +
-                "1. Seat reservation (TokenPending) holds no verified money. Token becomes Held only after Admin verifies payment proof.\n" +
+                "1. Seat reservation (TokenPending) holds no verified money. Admin confirms the join; token stays pending until a payment method is added.\n" +
                 "1b. Held token is refundable if buyer cancels before price lock, or if Admin cancels/expires the deal.\n" +
                 "2. Refund flow: Requested -> Admin Approved -> Paid to buyer bank account.\n" +
                 "3. After pay order / car allocation, cancellation needs Admin approval and dealer terms apply.\n" +

@@ -8,6 +8,8 @@ namespace AutoNexaAndroid.Pages
     {
         private readonly BusyGuard guard = new BusyGuard();
         private string attemptId;
+        private int resendCooldownSeconds;
+        private IDispatcherTimer cooldownTimer;
         public ForgotPasswordPage(string email = "")
         {
             InitializeComponent(); Ui.ApplyLanguage(this);
@@ -28,7 +30,55 @@ namespace AutoNexaAndroid.Pages
                 {
                     attemptId = data?.AttemptId;
                     OtpEntry.Text = "";
+                    StartResendCooldown();
                 }
+                Ui.SetStatus(StatusLabel, message, ok ? StatusKind.Success : StatusKind.Error);
+            }
+            finally { LoadingIndicator.IsRunning = LoadingIndicator.IsVisible = false; guard.Exit(); }
+        }
+        // Resend inside the same attempt: server enforces 60-second
+        // cooldown + caps and now answers honestly. Button counts
+        // down so the wait is visible.
+        private void StartResendCooldown()
+        {
+            resendCooldownSeconds = 60;
+            ResendButton.IsEnabled = false;
+            ResendButton.Text = "Resend OTP (" + resendCooldownSeconds + "s)";
+            cooldownTimer?.Stop();
+            cooldownTimer = Dispatcher.CreateTimer();
+            cooldownTimer.Interval = TimeSpan.FromSeconds(1);
+            cooldownTimer.Tick += (_, _) =>
+            {
+                resendCooldownSeconds--;
+                if (resendCooldownSeconds <= 0)
+                {
+                    cooldownTimer.Stop();
+                    ResendButton.IsEnabled = true;
+                    ResendButton.Text = "Resend OTP";
+                }
+                else ResendButton.Text = "Resend OTP (" + resendCooldownSeconds + "s)";
+            };
+            cooldownTimer.Start();
+        }
+        private async void OnResendClicked(object sender, EventArgs e)
+        {
+            if (!guard.TryEnter()) return;
+            try
+            {
+                ResendButton.IsEnabled = false;
+                LoadingIndicator.IsRunning = LoadingIndicator.IsVisible = true;
+                Ui.SetStatus(StatusLabel, "Sending new OTP email...");
+                var (ok, message, data) = await ApiClient.Post<MessageDto>(
+                    "api/auth/resend-otp", new
+                    {
+                        email = (EmailEntry.Text ?? "").Trim(),
+                        purpose = "PasswordReset",
+                        attemptId
+                    });
+                if (!string.IsNullOrWhiteSpace(data?.AttemptId))
+                    attemptId = data.AttemptId;
+                if (ok) { OtpEntry.Text = ""; StartResendCooldown(); }
+                else ResendButton.IsEnabled = true;
                 Ui.SetStatus(StatusLabel, message, ok ? StatusKind.Success : StatusKind.Error);
             }
             finally { LoadingIndicator.IsRunning = LoadingIndicator.IsVisible = false; guard.Exit(); }

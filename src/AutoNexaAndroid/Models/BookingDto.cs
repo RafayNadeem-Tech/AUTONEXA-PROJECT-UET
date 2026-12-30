@@ -27,7 +27,7 @@ public class BookingDto : DtoBase
     public string TokenText => "Token PKR " + TokenAmount.ToString("N0") + "  |  " + FriendlyToken;
     public string FriendlyToken => TokenStatus switch
     {
-        "TokenPending" => "TokenPending - seat reserved, proof not verified, no money marked paid",
+        "TokenPending" => "TokenPending - seat reserved, Admin confirms join, no money marked paid",
         "Held" => "Held - verified and refundable",
         "RefundRequested" => "Refund Requested - not paid yet",
         "RefundApproved" => "Refund Approved - payment pending",
@@ -42,16 +42,17 @@ public class BookingDto : DtoBase
         "Cancelled" => Red, _ => Gold
     };
     public string ProofStatus { get; set; }
-    private bool NeedsProof => Status != "Cancelled" &&
-        (TokenStatus == "TokenPending" || Status == "PayOrderPending");
-    public bool CanUpload => NeedsProof && ProofStatus != "Pending";
+    // Payment-proof upload is removed for now: Admin confirms the
+    // join directly. Token stays pending, no money marked paid.
+    public bool CanConfirmJoin => Status == "TokenPending";
+    public bool CanCancelJoin => Status != "Cancelled";
     public string NextStepText => Status == "Cancelled" ? "No next step. Booking cancelled."
-        : NeedsProof && ProofStatus == "Pending" ? "Proof received. Waiting for admin review."
-        : NeedsProof && ProofStatus == "Rejected" ? "Proof rejected. Upload a corrected copy."
-        : TokenStatus == "TokenPending" ? "Next: pay token by bank transfer, then upload proof."
+        : Status == "TokenPending" ? "Next: Admin will confirm your join. No upload needed."
+        : Status == "Confirmed" && TokenStatus == "TokenPending"
+            ? "Admin confirmed your join. Token is still pending - no money marked paid."
         : TokenStatus == "Held" && Status != "Confirmed" && Status != "PayOrderPending"
             ? "Next: wait for price lock, then record pay order."
-        : Status == "PayOrderPending" ? "Next: upload pay-order proof for Admin verification."
+        : Status == "PayOrderPending" ? "Pay order recorded. Admin will confirm with you directly."
         : Status == "Confirmed" ? "Next: follow delivery stage below."
         : "Next: check alerts for updates.";
     public string StatusText => "Booking: " + Status + "  |  " +

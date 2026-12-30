@@ -5,10 +5,10 @@
              x:Class="AutoNexaAndroid.Pages.AdminMoneyPage" Title="Money">
     <Grid RowDefinitions="Auto,*" Padding="{StaticResource PagePadding}" RowSpacing="8">
         <VerticalStackLayout Spacing="6">
-            <Label Text="Money" Style="{StaticResource TitleLabel}" />
-            <Label Text="View proof first. Receipt only after verification. Refund: Requested, Approved, Paid." Style="{StaticResource CaptionLabel}" />
+            <Label Text="Joins &amp; Money" Style="{StaticResource TitleLabel}" />
+            <Label Text="Confirm joins directly. No proof upload. Token stays pending, no money marked paid. Refund: Requested, Approved, Paid." Style="{StaticResource CaptionLabel}" />
             <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="6">
-                <Button x:Name="ProofsChip" Text="Proofs" Style="{StaticResource ChipSelectedButton}" Clicked="OnProofsClicked" />
+                <Button x:Name="JoinsChip" Text="Joins" Style="{StaticResource ChipSelectedButton}" Clicked="OnJoinsClicked" />
                 <Button Grid.Column="1" x:Name="RefundsChip" Text="Refunds" Style="{StaticResource ChipButton}" Clicked="OnRefundsClicked" />
                 <Button Grid.Column="2" x:Name="PaymentsChip" Text="Payments" Style="{StaticResource ChipButton}" Clicked="OnPaymentsClicked" />
                 <Button Grid.Column="3" x:Name="CancelsChip" Text="Cancels" Style="{StaticResource ChipButton}" Clicked="OnCancelsClicked" />
@@ -18,16 +18,17 @@
         </VerticalStackLayout>
         <RefreshView Grid.Row="1" x:Name="PullRefresh" Refreshing="OnPullRefresh">
             <Grid>
-                <CollectionView ItemSizingStrategy="MeasureAllItems" x:Name="ProofsList">
-                    <CollectionView.EmptyView><Label Text="No payment proofs." Style="{StaticResource MutedLabel}" HorizontalOptions="Center" /></CollectionView.EmptyView>
-                    <CollectionView.ItemTemplate><DataTemplate x:DataType="models:PaymentProofDto">
+                <CollectionView ItemSizingStrategy="MeasureAllItems" x:Name="JoinsList">
+                    <CollectionView.EmptyView><Label Text="No joins waiting. New TokenPending joins appear here." Style="{StaticResource MutedLabel}" HorizontalOptions="Center" /></CollectionView.EmptyView>
+                    <CollectionView.ItemTemplate><DataTemplate x:DataType="models:BookingDto">
                         <Border Style="{StaticResource Card}" Margin="0,0,0,10"><VerticalStackLayout Spacing="4">
-                            <Label Text="{Binding DetailText}" Style="{StaticResource CardTitleLabel}" />
-                            <Label Text="{Binding StatusText}" TextColor="{Binding StatusColor}" />
+                            <Label Text="{Binding CarName}" Style="{StaticResource CardTitleLabel}" />
+                            <Label Text="{Binding BuyerText}" Style="{StaticResource MutedLabel}" />
+                            <Label Text="{Binding StatusText}" Style="{StaticResource CaptionLabel}" />
+                            <Label Text="{Binding TokenText}" TextColor="{Binding TokenColor}" FontAttributes="Bold" FontSize="13" />
                             <FlexLayout Wrap="Wrap" Direction="Row">
-                                <Button Text="View Proof" Style="{StaticResource SmallButton}" Margin="0,4,6,0" Clicked="OnViewProofClicked" />
-                                <Button Text="Verify" IsVisible="{Binding CanReview}" Style="{StaticResource SmallButton}" Margin="0,4,6,0" Clicked="OnVerifyProofClicked" />
-                                <Button Text="Reject" IsVisible="{Binding CanReview}" Style="{StaticResource SmallDangerButton}" Margin="0,4,6,0" Clicked="OnRejectProofClicked" />
+                                <Button Text="Confirm Join" IsVisible="{Binding CanConfirmJoin}" Style="{StaticResource SmallButton}" Margin="0,4,6,0" Clicked="OnConfirmJoinClicked" />
+                                <Button Text="Cancel Booking" IsVisible="{Binding CanCancelJoin}" Style="{StaticResource SmallDangerButton}" Margin="0,4,6,0" Clicked="OnCancelBookingClicked" />
                             </FlexLayout>
                         </VerticalStackLayout></Border>
                     </DataTemplate></CollectionView.ItemTemplate>

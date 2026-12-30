@@ -8,8 +8,8 @@
             <Label x:Name="StatusTextLabel" Style="{StaticResource MutedLabel}" />
             <Label Text="Format is checked in app. Admin reviews manually. This is not a NADRA check until a real NADRA service is connected. Full CNIC is never stored; only a secret hash + masked display."
                    Style="{StaticResource WarningLabel}" />
-            <Label Text="CNIC (13 digits)" Style="{StaticResource FieldLabel}" />
-            <Border Style="{StaticResource InputBorder}"><Entry x:Name="CnicEntry" Placeholder="13 digits with dashes" Keyboard="Numeric" /></Border>
+            <Label Text="CNIC - type 13 digits only, example 35202-1234567-1" Style="{StaticResource FieldLabel}" />
+            <Border Style="{StaticResource InputBorder}"><Entry x:Name="CnicEntry" Placeholder="35202-1234567-1" Keyboard="Numeric" MaxLength="15" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" /></Border>
             <Label x:Name="StatusLabel" IsVisible="False" />
             <Button Text="Submit CNIC for Review" Clicked="OnSubmitClicked" />
         </VerticalStackLayout>
