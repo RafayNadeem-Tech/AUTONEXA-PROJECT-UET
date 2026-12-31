@@ -13,7 +13,7 @@ namespace AutoNexaAndroid.Pages
         private readonly BusyGuard guard = new BusyGuard();
         private CancellationTokenSource loadCts;
         private CancellationTokenSource debounceCts;
-        private string typeFilter = "";
+        private string typeFilter = "Used";
         private string makeFilter = "", fuelFilter = "", transFilter = "", sort = "savingDesc";
         private decimal? minPrice, maxPrice;
         private int? minYear, maxYear;
@@ -24,7 +24,7 @@ namespace AutoNexaAndroid.Pages
         {
             InitializeComponent(); Ui.ApplyLanguage(this);
             Title = LanguageService.T("Cars");
-            HeaderTitle.Text = LanguageService.IsUrdu ? LanguageService.T("Cars") : "Explore cars";
+            HeaderTitle.Text = LanguageService.IsUrdu ? LanguageService.T("Cars") : "Explore used cars";
             SearchEntry.Placeholder = LanguageService.T("SearchCars");
             CarsList.ItemsSource = cars;
             UpdateCompareButton();
@@ -135,7 +135,6 @@ namespace AutoNexaAndroid.Pages
             string text = (sender as Button)?.Text ?? "All";
             typeFilter = text == "All" ? "" : text;
             ChipAll.Style = (Style)Application.Current.Resources[text == "All" ? "ChipSelectedButton" : "ChipButton"];
-            ChipNew.Style = (Style)Application.Current.Resources[text == "New" ? "ChipSelectedButton" : "ChipButton"];
             ChipUsed.Style = (Style)Application.Current.Resources[text == "Used" ? "ChipSelectedButton" : "ChipButton"];
             await LoadAsync(reset: true);
         }

@@ -77,8 +77,8 @@ namespace AutoNexaAndroid.Pages
             TitleLabel.Text = c.Title;
             SpecLabel.Text = c.SpecText;
             DetailLabel.Text = c.DetailText;
-            PriceLabel.Text = "Market " + c.PriceText;
-            GroupPriceLabel.Text = c.GroupPriceOnlyText;
+            PriceLabel.Text = "Single car price " + c.PriceText;
+            GroupPriceLabel.Text = "Group price " + c.GroupPriceOnlyText;
             SavingLabel.Text = c.SavingText;
             SavingLabel.TextColor = c.SavingColor;
             ThemeService.RegisterWeak(this, () =>
@@ -87,10 +87,10 @@ namespace AutoNexaAndroid.Pages
             FeaturesLabel.Text = string.IsNullOrWhiteSpace(c.Features)
                 ? "Admin has not added features yet." : c.Features;
             ConditionLabel.Text = string.IsNullOrWhiteSpace(c.ConditionNotes)
-                ? (c.VehicleType == "Used" ? "Condition: " + c.Condition : "New car. Pre-delivery inspection before handover.")
+                ? (c.VehicleType == "Used" ? "Condition: " + c.Condition : "Used car. Inspection is important before buying.")
                 : c.ConditionNotes;
             HeartButton.Text = c.HeartText;
-            StickyPriceLabel.Text = c.GroupPriceOnlyText + " group price";
+            StickyPriceLabel.Text = c.PriceText + " single price";
             StickySavingLabel.Text = c.SavingText;
             StickySavingLabel.TextColor = c.SavingColor;
             UpdateEmi();
@@ -138,12 +138,20 @@ namespace AutoNexaAndroid.Pages
             int dealId = (int)((Button)sender).CommandParameter;
             await Navigation.PushAsync(new DealDetailPage(dealId));
         }
-        private async void OnSeeDealsClicked(object sender, EventArgs e)
+        private async void OnEnquireSingleClicked(object sender, EventArgs e)
         {
-            if (deals.Count > 0)
-                await Navigation.PushAsync(new DealDetailPage(deals[0]));
-            else
-                Ui.SetStatus(StatusLabel, "No group deal for this car yet.", StatusKind.Warning);
+            if (car == null) return;
+            var (ok, message, _) = await ApiClient.Post<MessageDto>("api/my/tickets", new
+            {
+                subject = "Single car enquiry: " + car.Title,
+                message = "I want to buy this single car. Car ID " + vehicleId +
+                    ", price " + car.PriceText + ". Please contact me. " +
+                    "I understand inspection and documents must be checked before buying.",
+                category = "General"
+            });
+            Ui.SetStatus(StatusLabel, ok
+                ? "Enquiry sent. Admin/dealer will contact you. No money is paid in the app for a single car."
+                : message, ok ? StatusKind.Success : StatusKind.Error);
         }
     }
 }

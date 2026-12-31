@@ -1,7 +1,14 @@
 # AutoNexa Android App v4 Design A/B + MySQL (clean zip)
 
-AutoNexa is a **Group Car Buying System**: buyers join a group deal for a car,
-reserve a seat with a token, and Admin confirms the join directly.
+AutoNexa is a **used-car Group Buying System**: buyers join a group deal
+for a good-condition used car, reserve a seat with a token, and Admin
+confirms the join directly. A new car has a fixed company price, so a
+big discount is difficult. In the used-car market, AutoNexa can bargain
+with good dealers and try to get a better price for the group.
+Basic idea: good-condition used cars at a good price below market average
+(see docs/PAKWHEELS-PRICE-CHECK.md). Every car card shows year, variant,
+engine cc, transmission and fuel; detail also shows city, mileage and condition.
+Inspection of the used car and its documents is important before buying.
 Payment-proof upload is temporarily removed: token stays pending and
 no money is marked paid until a payment method is added back.
 
@@ -26,7 +33,7 @@ no money is marked paid until a payment method is added back.
 > from code alone. Old embedded-database users/data do **not** move into MySQL
 > automatically: create the Admin again from the terminal (step 3).
 
-For a disposable test account, sample car photos and open groups, see the [local showroom walkthrough](demo/README.md).
+For a disposable test account, sample car photos and open groups, see the [local sample walkthrough](demo/README.md).
 
 ## What you need on the laptop
 
@@ -123,6 +130,12 @@ Write-Host "App Password length:" $env:AUTONEXA_SMTP_PASSWORD.Length
 
 To test the configured mail connection without sending an OTP or accessing MySQL, run
 `dotnet run --project .\src\AutoNexaBackend -- check-smtp` in the same PowerShell window.
+Port 465 (direct TLS) is tried first; if the connection drops with an
+`IOException` (network, firewall or antivirus blocking the port), port 587
+(STARTTLS) is tried automatically and the working port is printed.
+`1-START-BACKEND.ps1` reads that result and runs the backend on the working
+port. A wrong App Password is different: Gmail rejects it with an
+authentication error and no fallback hides it.
 An SMTP login success confirms server authentication only. Verify delivery separately in the recipient inbox.
 
 `AUTONEXA_MYSQL_CONNECTION` is the ONLY MySQL connection secret variable.
@@ -210,7 +223,7 @@ For the isolated MySQL demo, run `.\2-CONNECT-PHONE.ps1 -BackendPort 5091 -Watch
 
 Run `dotnet build AutoNexaAndroid.sln` to build both projects. To build, install, forward port 5080 and open the app on one authorized device, run `.\3-BUILD-INSTALL-APP.ps1`. If you already have the signed Debug APK, install it directly and use step 5A or 5B.
 
-For routine server startup after database setup, run `.\1-START-BACKEND.ps1`. Gmail SMTP host/port/user/from/SSL are preset in the script (not secrets); you only type **Password 2** (`autonexa_app` database password) and **Password 3** (16-letter Gmail App Password), hidden, never saved. Existing `AUTONEXA_*` environment settings override the defaults. When moving an existing database, keep its original pepper and uploads. Point AUTONEXA_DATA_DIR at the original folder containing .autonexa-pepper or use the original AUTONEXA_HASH_PEPPER environment secret.
+For routine server startup after database setup, run `.\1-START-BACKEND.ps1`. Gmail SMTP host/port/user/from/SSL are preset in the script (not secrets); you only type **Password 2** (`autonexa_app` database password) and **Password 3** (16-letter Gmail App Password), hidden, never saved. The script sets Gmail settings fresh and asks Password 2 and Password 3 every run, then checks Gmail SMTP login before starting; an old wrong password in the window is never reused silently. When moving an existing database, keep its original pepper and uploads. Point AUTONEXA_DATA_DIR at the original folder containing .autonexa-pepper or use the original AUTONEXA_HASH_PEPPER environment secret.
 
 ## Test data, Admin and sample accounts (check every feature after cloning)
 
@@ -237,9 +250,11 @@ email (your real email) and a strong password you choose. Then it:
 - copies 13 real car pictures (`database\test-data\images`, Wikimedia
   Commons, licences in `database\test-data\CREDITS.md`) into
   `uploads\cars`;
-- seeds 28 TEST cars (10 new including Swift, 3 used, 15 sample
-  dealer cars) with details and main pictures, plus 15 open TEST
-  group deals (7 catalogue + 8 dealer deals) with visible saving;
+- seeds 28 TEST used cars (10 catalogue used cars including Swift,
+  3 older used cars, 15 sample dealer used cars) with year, mileage,
+  condition and main pictures, plus 15 open TEST group deals
+  (7 catalogue + 8 dealer deals). Saving is bargained price versus
+  the used-car asking price;
 - creates ONE pre-verified test Buyer with your email through the
   backend (fictional name/phone, sample identity Verified so Join
   Deal can be checked; no CNIC stored, NADRA not claimed live) -
@@ -269,8 +284,9 @@ Safe to run twice: no duplicates; sample passwords are regenerated
 and `TEST-ACCOUNTS.txt` is rewritten. Forgot the test buyer
 password? Re-run with `.\5-SETUP-TEST-DATA.ps1 -ResetTestBuyerPassword`.
 Already have your own buyer account? Run `.\5-SETUP-TEST-DATA.ps1 -SkipTestBuyer` to skip the test buyer (Admin, sample buyers/dealers, cars and deals still created)
-and type `RESET`. All prices are TEST prices - Admin must verify a
-real price before a real deal, and no real money is used in testing.
+and type `RESET`. All prices are TEST sample asking prices set below the PakWheels average checked 2027-01-01 (see docs/PAKWHEELS-PRICE-CHECK.md),
+not live market prices - Admin must verify condition and a real
+price before a real deal, and no real money is used in testing.
 Then start the backend with `.\1-START-BACKEND.ps1` and type only
 Password 2 (`autonexa_app`) and Password 3 (16-letter Gmail App
 Password) when asked. Build/install the app, login, and follow
@@ -313,7 +329,7 @@ Confirm Join / Cancel Booking.
 | No device / unauthorized | USB debugging off or not allowed | Unlock phone, tap Allow popup, File Transfer mode, data cable. Run `2-CONNECT-PHONE.ps1` for exact message. |
 | Phone: could not reach `http://192.168...:5080` | Wrong IP, different Wi-Fi, backend stopped, firewall | Same Wi-Fi; backend window open; use Wi-Fi IP not Ethernet IP; phone browser `http://<Wi-Fi-IP>:5080/api/health` must show OK; allow TCP 5080 in Administrator PowerShell (step 5A). Enter IP in app Login > gear icon > Save + Test Server. |
 | OTP email not received, Admin OTP works | SMTP is proven; signup silent branch | Buyer email already in database or CNIC already used: app shows success but sends nothing (anti-enumeration). Use a brand-new email, CNIC empty, or tap Resend once for unverified account. Wait 60s between resends; max 5 OTP/hour. |
-| OTP email not received at all | Wrong Password 3 / SMTP | Password 3 must be 16 letters, no spaces. Gmail preset is port 465 direct TLS (587 = STARTTLS). Check spam. `check-smtp` command in step 2. |
+| OTP email not received at all | Wrong Password 3 / SMTP | Restart with `1-START-BACKEND.ps1`; it checks Gmail login first (465, then 587 if the connection drops) and stops with the exact reason. `AuthenticationException` / SMTP 535 = Gmail rejected Password 3; it must be the 16-letter App Password for the project Gmail, no spaces, not the Gmail account password. `IOException` = connection dropped by network/firewall/antivirus, not proof Password 3 is wrong; allow outbound ports 465/587. Check spam. `[Auth] PasswordReset OTP not sent` means Admin/unknown/inactive/cap branch. |
 | Login works on one PC, password rejected on another | Pepper folder different | Keep `AUTONEXA_DATA_DIR` pointing at the folder with the original `.autonexa-pepper`, same uploads folder. Never delete the pepper file. |
 | Double folder after unzip | Extracted into same-name folder | `cd` one folder deeper, or extract again into the parent folder. Folder must contain `AutoNexaAndroid.sln`. |
 
@@ -346,3 +362,37 @@ HTTPS hosting/domain, Gmail App Password, legal/trademark checks,
 Firebase push, payment gateway, SMS, NADRA CNIC verification, dealer
 contracts, real car prices/pictures, public support email/website,
 and phone proof of this MySQL + Wi-Fi build on an Android phone.
+
+
+## Single Cars page (separate from group deals)
+
+Single Cars tab is like a normal used-car marketplace: dealer taps
+**Add Single Car + Pictures**, adds price, year, engine cc, fuel,
+transmission, mileage, condition, city and pictures. The car stays
+hidden until Admin approves it. Buyer opens Single Cars, opens detail,
+and taps **Enquire / Buy Single**; this sends an enquiry ticket.
+No money is paid in the app for a single car. Group Deals tab stays
+separate for group bargaining.
+
+## Dealer account also buys
+
+A Dealer account gets buyer features too: Single Cars enquiry, join
+another dealer's group deal, wishlist, favourites, bookings and
+support, plus dealer add single cars/deals and quotes. A dealer
+cannot join their own deal.
+
+Convert an existing Buyer account to Dealer (same email/password,
+data preserved, login again after): stop backend (Ctrl+C), then run
+the safe script. It asks for the real Buyer email and Password 2
+(hidden), refuses placeholder text, and does NOT start the backend:
+
+```powershell
+.\6-CONVERT-TO-DEALER.ps1
+```
+
+Then start the backend with `.\1-START-BACKEND.ps1` (Password 2 +
+Password 3) so OTP email works, and login with same email/password.
+Terminal commands never start the web host; an unknown command exits
+with an error instead.
+
+Admin can also change Buyer/Dealer role in Admin > Users.

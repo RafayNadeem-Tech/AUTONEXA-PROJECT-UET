@@ -11,8 +11,8 @@ static class Showroom
         c.Open();
         int Count(string sql) => Convert.ToInt32(new MySqlCommand(sql,c).ExecuteScalar());
         if (Count("SELECT COUNT(*) FROM Vehicles WHERE Make='Suzuki' AND Model='Swift'")==0)
-            db.InsertCar("Suzuki","Swift",2024,4390000,"Red","New","GLX CVT","Automatic",
-                1197,4,35,0,"","","Petrol",5,"Lahore","Demo");
+            db.InsertCar("Suzuki","Swift",2022,3650000,"Red","Used","GLX CVT","Automatic",
+                1197,2.5m,14,38000,"Good (TEST sample)","Inspection needed","Petrol",5,"Lahore","Demo TEST sample used-car asking price");
         var catalog = new (string Model,string Image,string City,string Features,int Target)[] {
             ("Alto","alto","Lahore","Compact hatchback, air conditioning, power steering",5),
             ("Cultus","cultus","Islamabad","Split rear seats, alloy wheels, power windows",6),

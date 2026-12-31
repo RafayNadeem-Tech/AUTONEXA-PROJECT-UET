@@ -4,7 +4,7 @@ using AutoNexaBackend.Enums;
 using AutoNexaBackend.Exceptions;
 using AutoNexaBackend.Models.Users;
 using AutoNexaBackend.Models.Vehicles;
-// GroupDeal: heart of the system. One deal = one new car + 10-15 buyers.
+// GroupDeal: heart of the system. One deal = one good-condition used car + a group of buyers bargaining together.
 namespace AutoNexaBackend.Models.Deals
 {
     public class GroupDeal

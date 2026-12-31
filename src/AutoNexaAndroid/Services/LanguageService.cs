@@ -18,7 +18,7 @@ public static class LanguageService
     private static readonly Dictionary<string, (string En, string Ur)> Strings =
         new Dictionary<string, (string, string)>
     {
-        ["Deals"] = ("Deals", "ڈیلز"), ["Cars"] = ("Cars", "گاڑیاں"),
+        ["Deals"] = ("Deals", "ڈیلز"), ["Cars"] = ("Single Cars", "گاڑیاں"),
         ["Bookings"] = ("Bookings", "بکنگز"), ["Alerts"] = ("Alerts", "اطلاعات"),
         ["Profile"] = ("Profile", "پروفائل"), ["Admin"] = ("Admin", "ایڈمن"),
         ["Dealer"] = ("Dealer", "ڈیلر"), ["Login"] = ("Login", "لاگ ان"),

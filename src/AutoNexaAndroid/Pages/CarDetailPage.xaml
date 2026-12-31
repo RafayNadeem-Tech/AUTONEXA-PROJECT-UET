@@ -97,7 +97,7 @@
                 </Grid>
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                     <Button Grid.Column="0" Text="Compare" Style="{StaticResource SecondaryButton}" Margin="0" Clicked="OnCompareClicked" />
-                    <Button Grid.Column="1" Text="See Group Deals" Margin="0" FontSize="15" Clicked="OnSeeDealsClicked" />
+                    <Button Grid.Column="1" Text="Enquire / Buy Single" Margin="0" FontSize="15" Clicked="OnEnquireSingleClicked" />
                 </Grid>
             </VerticalStackLayout>
         </Border>

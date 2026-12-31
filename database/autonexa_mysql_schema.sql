@@ -715,38 +715,62 @@ CREATE TABLE IF NOT EXISTS CancellationRequests (
 INSERT INTO Vehicles (Make, Model, `Year`, BasePrice, Colour, IsAvailable,
     VehicleType, FuelType, Seats, City, PriceSource, PriceDate, Features,
     ConditionNotes, UpdatedDate, OwnerUserId, ApprovalStatus)
-SELECT Make, Model, Yr, Price, Colour, 1, 'New', 'Petrol', 5, '',
-  'Sample catalogue - Admin must verify price before a real deal', '', '', '',
+SELECT Make, Model, Yr, Price, '', 1, 'Used', 'Petrol', 5, '',
+  'TEST sample below PakWheels average checked 2027-01-01 - Admin must verify real price', '',
+  'Good-condition used car sample. Inspection is important before buying.',
+  'TEST sample only. Buyer must inspect the car and documents before any real deal.',
   DATE_FORMAT(UTC_TIMESTAMP(), '%Y-%m-%dT%H:%i:%s.0000000Z'), NULL, 'Approved'
 FROM (
-  SELECT 'Suzuki' AS Make, 'Alto' AS Model, 2026 AS Yr, 3032000 AS Price, 'White' AS Colour
-  UNION ALL SELECT 'Suzuki', 'Cultus', 2026, 4546000, 'Silver'
-  UNION ALL SELECT 'Suzuki', 'Wagon R', 2026, 3741000, 'Grey'
-  UNION ALL SELECT 'Honda', 'City', 2026, 4689000, 'Black'
-  UNION ALL SELECT 'Toyota', 'Yaris', 2026, 4876000, 'White'
-  UNION ALL SELECT 'Toyota', 'Corolla', 2026, 7499000, 'Silver'
-  UNION ALL SELECT 'Honda', 'Civic', 2026, 8659000, 'White'
-  UNION ALL SELECT 'Kia', 'Sportage', 2026, 9999000, 'Grey'
-  UNION ALL SELECT 'Hyundai', 'Tucson', 2026, 8599000, 'Black'
+  SELECT 'Suzuki' AS Make, 'Alto' AS Model, 2021 AS Yr, 2400000 AS Price, 58000 AS Km
+  UNION ALL SELECT 'Suzuki', 'Cultus', 2021, 2950000, 62000
+  UNION ALL SELECT 'Suzuki', 'Wagon R', 2020, 2400000, 71000
+  UNION ALL SELECT 'Honda', 'City', 2021, 3950000, 54000
+  UNION ALL SELECT 'Toyota', 'Yaris', 2021, 3950000, 49000
+  UNION ALL SELECT 'Toyota', 'Corolla', 2020, 4800000, 68000
+  UNION ALL SELECT 'Honda', 'Civic', 2020, 5350000, 61000
+  UNION ALL SELECT 'Kia', 'Sportage', 2020, 5350000, 72000
+  UNION ALL SELECT 'Hyundai', 'Tucson', 2021, 5550000, 55000
 ) AS seed
 WHERE NOT EXISTS (SELECT 1 FROM Vehicles);
 
-INSERT INTO NewCars (VehicleId, Variant, Transmission, EngineCapacityCc,
-    GroupDiscountPercent, EstimatedDeliveryDays)
-SELECT v.VehicleId, s.Variant, 'Automatic', s.Cc, s.Discount, s.Days
+INSERT INTO UsedCars (VehicleId, MileageKm, `Condition`, InspectionStatus,
+    RegistrationNumber, ChassisNumber, NumberOfOwners)
+SELECT v.VehicleId, s.Km, 'Good (TEST sample)', 'Inspection needed', NULL, NULL, 1
 FROM Vehicles v
 JOIN (
-  SELECT 'Suzuki' AS Make, 'Alto' AS Model, 'VXR AGS' AS Variant, 660 AS Cc, 3.0 AS Discount, 60 AS Days
-  UNION ALL SELECT 'Suzuki', 'Cultus', 'VXL AGS', 998, 2.5, 60
-  UNION ALL SELECT 'Suzuki', 'Wagon R', 'VXL AGS', 998, 2.5, 60
-  UNION ALL SELECT 'Honda', 'City', '1.2 CVT', 1199, 2.0, 55
-  UNION ALL SELECT 'Toyota', 'Yaris', 'ATIV CVT', 1329, 2.0, 55
-  UNION ALL SELECT 'Toyota', 'Corolla', 'Altis 1.6 CVT', 1598, 2.5, 60
-  UNION ALL SELECT 'Honda', 'Civic', 'Oriel CVT', 1498, 2.0, 60
-  UNION ALL SELECT 'Kia', 'Sportage', 'FWD', 1999, 2.0, 75
-  UNION ALL SELECT 'Hyundai', 'Tucson', 'GLS', 1999, 2.0, 75
+  SELECT 'Suzuki' AS Make, 'Alto' AS Model, 58000 AS Km
+  UNION ALL SELECT 'Suzuki', 'Cultus', 62000
+  UNION ALL SELECT 'Suzuki', 'Wagon R', 71000
+  UNION ALL SELECT 'Honda', 'City', 54000
+  UNION ALL SELECT 'Toyota', 'Yaris', 49000
+  UNION ALL SELECT 'Toyota', 'Corolla', 68000
+  UNION ALL SELECT 'Honda', 'Civic', 61000
+  UNION ALL SELECT 'Kia', 'Sportage', 72000
+  UNION ALL SELECT 'Hyundai', 'Tucson', 55000
 ) AS s ON s.Make = v.Make AND s.Model = v.Model
-WHERE NOT EXISTS (SELECT 1 FROM NewCars n WHERE n.VehicleId = v.VehicleId);
+WHERE v.VehicleType = 'Used' AND v.OwnerUserId IS NULL
+  AND NOT EXISTS (SELECT 1 FROM UsedCars u WHERE u.VehicleId = v.VehicleId);
+
+-- Basic specs for seed used cars (variant/transmission/engine cc live in
+-- the NewCars spec table; cards/detail read cc from there).
+INSERT INTO NewCars (VehicleId, Variant, Transmission, EngineCapacityCc,
+    GroupDiscountPercent, EstimatedDeliveryDays)
+SELECT v.VehicleId, s.Variant, 'Automatic', s.Cc, s.Disc, 14
+FROM Vehicles v
+JOIN (
+  SELECT 'Suzuki' AS Make, 'Alto' AS Model, 'VXR AGS' AS Variant, 660 AS Cc, 3.0 AS Disc
+  UNION ALL SELECT 'Suzuki', 'Cultus', 'VXL AGS', 998, 2.5
+  UNION ALL SELECT 'Suzuki', 'Wagon R', 'VXL AGS', 998, 2.5
+  UNION ALL SELECT 'Honda', 'City', '1.2 CVT', 1199, 2.0
+  UNION ALL SELECT 'Toyota', 'Yaris', 'ATIV CVT 1.3', 1329, 2.0
+  UNION ALL SELECT 'Toyota', 'Corolla', 'Altis 1.6 CVT', 1598, 2.5
+  UNION ALL SELECT 'Honda', 'Civic', 'Oriel 1.8 CVT', 1799, 2.0
+  UNION ALL SELECT 'Kia', 'Sportage', 'FWD', 1999, 2.0
+  UNION ALL SELECT 'Hyundai', 'Tucson', 'GLS Sport', 1999, 2.0
+) AS s ON s.Make = v.Make AND s.Model = v.Model
+WHERE v.VehicleType = 'Used' AND v.OwnerUserId IS NULL
+ON DUPLICATE KEY UPDATE Variant=VALUES(Variant), Transmission=VALUES(Transmission),
+  EngineCapacityCc=VALUES(EngineCapacityCc), GroupDiscountPercent=VALUES(GroupDiscountPercent);
 
 -- Verify after running (expect: version 8.0.x, autonexa listed,
 -- 32 tables, 9 seed cars, 0 users until terminal create-admin):

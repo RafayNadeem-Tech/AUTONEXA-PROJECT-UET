@@ -12,7 +12,7 @@
                 <Button Grid.Column="2" x:Name="QuotesChip" Text="Quotes" Style="{StaticResource ChipButton}" Clicked="OnQuotesClicked" />
             </Grid>
             <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
-                <Button Text="Add Car + Pictures" Style="{StaticResource SmallButton}" Clicked="OnAddCarClicked" />
+                <Button Text="Add Single Car + Pictures" Style="{StaticResource SmallButton}" Clicked="OnAddCarClicked" />
                 <Button Grid.Column="1" Text="Create Deal" Style="{StaticResource SmallButton}" Clicked="OnToggleDealClicked" />
             </Grid>
             <Border x:Name="DealForm" Style="{StaticResource GroupedPanel}" IsVisible="False">

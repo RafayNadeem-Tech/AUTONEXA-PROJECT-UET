@@ -1,6 +1,6 @@
-## Try the sample showroom on Windows
+## Try the sample used-car walkthrough on Windows
 
-This optional demo uses ten illustrated vehicles, sample PKR prices and one open group per vehicle. All photos are AI-generated illustrations. Specifications and prices are for testing. Use fictional buyer details and no real identity documents, payments or bank information.
+This optional demo uses ten illustrated used vehicles, TEST sample used-car asking prices and one open group per vehicle. All photos are AI-generated illustrations. Specifications and prices are for testing. Use fictional buyer details and no real identity documents, payments or bank information.
 
 1. Install .NET 11, MySQL Server 8.0 in its default Program Files location and Android platform-tools. Use a short local project path. Install the Debug APK and connect one unlocked phone with USB debugging authorized.
 2. From the repository root in PowerShell, run `.\4-REVIEW-DEMO.ps1`. Wait for the backend to listen on 127.0.0.1:5091. Leave this window open. The demo starts a local API. On the first run enter the MySQL root password in mysql.exe to create a new autonexa_demo schema on MySQL80 (127.0.0.1 port 3306). If that schema already exists setup stops. The runner uses its own schema-only login protected by Windows DPAPI. Keep the same Windows profile and project folder.

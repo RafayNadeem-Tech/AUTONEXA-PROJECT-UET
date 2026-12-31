@@ -206,101 +206,162 @@ SET NAMES utf8mb4;
 USE autonexa;
 START TRANSACTION;
 
--- 1. Update the 9 seed new cars. Prices stay as seeded; every price is
---    clearly marked TEST DATA and must be verified by Admin.
+-- 1. Convert/update the 9 seed cars to good-condition USED cars.
+--    AutoNexa deals in used cars: company price for a new car is fixed,
+--    but a used-car asking price can be bargained with good dealers.
+--    Every price is a TEST sample asking price, not a live market claim.
 UPDATE Vehicles SET City='Lahore', Colour='Silver',
+  `Year`=2021, BasePrice=2400000, VehicleType='Used',
   Features='TEST DATA. 660cc city car. Automatic AGS. Air conditioner. Power steering. Good fuel average for daily city drive.',
-  PriceSource='TEST DATA - illustrative price, Admin must verify',
+  PriceSource='TEST sample below PakWheels average checked 2027-01-01 - Admin must verify real price',
   PriceDate=DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%d'),
-  ConditionNotes='TEST catalogue car. Picture shows the same model and colour family.',
+  ConditionNotes='TEST used car, good condition sample. Inspection is important before buying. Picture shows the same model and colour family.',
   UpdatedDate=DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%dT%H:%i:%s.0000000Z')
-WHERE Make='Suzuki' AND Model='Alto' AND VehicleType='New' AND OwnerUserId IS NULL;
+WHERE Make='Suzuki' AND Model='Alto' AND VehicleType IN ('New','Used') AND OwnerUserId IS NULL;
 
 UPDATE Vehicles SET City='Karachi', Colour='Silver',
+  `Year`=2021, BasePrice=2950000, VehicleType='Used',
   Features='TEST DATA. 1000cc hatchback. Automatic AGS. Air conditioner. Power windows. Alloy wheels in picture.',
-  PriceSource='TEST DATA - illustrative price, Admin must verify',
+  PriceSource='TEST sample below PakWheels average checked 2027-01-01 - Admin must verify real price',
   PriceDate=DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%d'),
-  ConditionNotes='TEST catalogue car. Cultus is the Celerio shape sold in Pakistan.',
+  ConditionNotes='TEST used car, good condition sample. Inspection is important before buying. Cultus is the Celerio shape sold in Pakistan.',
   UpdatedDate=DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%dT%H:%i:%s.0000000Z')
-WHERE Make='Suzuki' AND Model='Cultus' AND VehicleType='New' AND OwnerUserId IS NULL;
+WHERE Make='Suzuki' AND Model='Cultus' AND VehicleType IN ('New','Used') AND OwnerUserId IS NULL;
 
 UPDATE Vehicles SET City='Islamabad', Colour='Red',
+  `Year`=2020, BasePrice=2400000, VehicleType='Used',
   Features='TEST DATA. Tall family hatchback. Automatic AGS. Air conditioner. High seating position. Easy to park.',
-  PriceSource='TEST DATA - illustrative price, Admin must verify',
+  PriceSource='TEST sample below PakWheels average checked 2027-01-01 - Admin must verify real price',
   PriceDate=DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%d'),
-  ConditionNotes='TEST catalogue car. Picture shows the same model and colour family.',
+  ConditionNotes='TEST used car, good condition sample. Inspection is important before buying. Picture shows the same model and colour family.',
   UpdatedDate=DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%dT%H:%i:%s.0000000Z')
-WHERE Make='Suzuki' AND Model='Wagon R' AND VehicleType='New' AND OwnerUserId IS NULL;
+WHERE Make='Suzuki' AND Model='Wagon R' AND VehicleType IN ('New','Used') AND OwnerUserId IS NULL;
 
 UPDATE Vehicles SET City='Lahore', Colour='White',
+  `Year`=2021, BasePrice=3950000, VehicleType='Used',
   Features='TEST DATA. Family sedan. CVT automatic. Air conditioner. Cruise control on higher variants. Large boot.',
-  PriceSource='TEST DATA - illustrative price, Admin must verify',
+  PriceSource='TEST sample below PakWheels average checked 2027-01-01 - Admin must verify real price',
   PriceDate=DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%d'),
-  ConditionNotes='TEST catalogue car. Picture shows the same model generation.',
+  ConditionNotes='TEST used car, good condition sample. Inspection is important before buying. Picture shows the same model generation.',
   UpdatedDate=DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%dT%H:%i:%s.0000000Z')
-WHERE Make='Honda' AND Model='City' AND VehicleType='New' AND OwnerUserId IS NULL;
+WHERE Make='Honda' AND Model='City' AND VehicleType IN ('New','Used') AND OwnerUserId IS NULL;
 
 UPDATE Vehicles SET City='Faisalabad', Colour='White',
+  `Year`=2021, BasePrice=3950000, VehicleType='Used',
   Features='TEST DATA. Family sedan. CVT automatic. Air conditioner. Good fuel average. Comfortable rear seat.',
-  PriceSource='TEST DATA - illustrative price, Admin must verify',
+  PriceSource='TEST sample below PakWheels average checked 2027-01-01 - Admin must verify real price',
   PriceDate=DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%d'),
-  ConditionNotes='TEST catalogue car. Picture shows the same sedan shape.',
+  ConditionNotes='TEST used car, good condition sample. Inspection is important before buying. Picture shows the same sedan shape.',
   UpdatedDate=DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%dT%H:%i:%s.0000000Z')
-WHERE Make='Toyota' AND Model='Yaris' AND VehicleType='New' AND OwnerUserId IS NULL;
+WHERE Make='Toyota' AND Model='Yaris' AND VehicleType IN ('New','Used') AND OwnerUserId IS NULL;
 
 UPDATE Vehicles SET City='Lahore', Colour='White',
+  `Year`=2020, BasePrice=4800000, VehicleType='Used',
   Features='TEST DATA. Altis family sedan. CVT automatic. Air conditioner. Strong resale value in Pakistan.',
-  PriceSource='TEST DATA - illustrative price, Admin must verify',
+  PriceSource='TEST sample below PakWheels average checked 2027-01-01 - Admin must verify real price',
   PriceDate=DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%d'),
-  ConditionNotes='TEST catalogue car. Picture shows Corolla Altis.',
+  ConditionNotes='TEST used car, good condition sample. Inspection is important before buying. Picture shows Corolla Altis.',
   UpdatedDate=DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%dT%H:%i:%s.0000000Z')
-WHERE Make='Toyota' AND Model='Corolla' AND VehicleType='New' AND OwnerUserId IS NULL;
+WHERE Make='Toyota' AND Model='Corolla' AND `Year`<>2017 AND VehicleType IN ('New','Used') AND OwnerUserId IS NULL; -- keep the separate 2017 TEST Corolla on re-run
 
 UPDATE Vehicles SET City='Karachi', Colour='White',
+  `Year`=2020, BasePrice=5350000, VehicleType='Used',
   Features='TEST DATA. Premium sedan. CVT automatic. Turbo engine family. Honda Sensing on higher variants.',
-  PriceSource='TEST DATA - illustrative price, Admin must verify',
+  PriceSource='TEST sample below PakWheels average checked 2027-01-01 - Admin must verify real price',
   PriceDate=DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%d'),
-  ConditionNotes='TEST catalogue car. Picture shows the current Civic sedan generation.',
+  ConditionNotes='TEST used car, good condition sample. Inspection is important before buying. Picture shows the current Civic sedan generation.',
   UpdatedDate=DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%dT%H:%i:%s.0000000Z')
-WHERE Make='Honda' AND Model='Civic' AND VehicleType='New' AND OwnerUserId IS NULL;
+WHERE Make='Honda' AND Model='Civic' AND VehicleType IN ('New','Used') AND OwnerUserId IS NULL;
 
 UPDATE Vehicles SET City='Islamabad', Colour='White',
+  `Year`=2020, BasePrice=5350000, VehicleType='Used',
   Features='TEST DATA. Family SUV. Automatic. Air conditioner. High ground clearance. Large luggage space.',
-  PriceSource='TEST DATA - illustrative price, Admin must verify',
+  PriceSource='TEST sample below PakWheels average checked 2027-01-01 - Admin must verify real price',
   PriceDate=DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%d'),
-  ConditionNotes='TEST catalogue car. Picture shows the current Sportage shape.',
+  ConditionNotes='TEST used car, good condition sample. Inspection is important before buying. Picture shows the current Sportage shape.',
   UpdatedDate=DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%dT%H:%i:%s.0000000Z')
-WHERE Make='Kia' AND Model='Sportage' AND VehicleType='New' AND OwnerUserId IS NULL;
+WHERE Make='Kia' AND Model='Sportage' AND VehicleType IN ('New','Used') AND OwnerUserId IS NULL;
 
 UPDATE Vehicles SET City='Rawalpindi', Colour='Red',
+  `Year`=2021, BasePrice=5550000, VehicleType='Used',
   Features='TEST DATA. Family SUV. Automatic. Air conditioner. Panoramic roof on higher variants. Large luggage space.',
-  PriceSource='TEST DATA - illustrative price, Admin must verify',
+  PriceSource='TEST sample below PakWheels average checked 2027-01-01 - Admin must verify real price',
   PriceDate=DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%d'),
-  ConditionNotes='TEST catalogue car. Picture shows the current Tucson shape in red.',
+  ConditionNotes='TEST used car, good condition sample. Inspection is important before buying. Picture shows the current Tucson shape in red.',
   UpdatedDate=DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%dT%H:%i:%s.0000000Z')
-WHERE Make='Hyundai' AND Model='Tucson' AND VehicleType='New' AND OwnerUserId IS NULL;
+WHERE Make='Hyundai' AND Model='Tucson' AND VehicleType IN ('New','Used') AND OwnerUserId IS NULL;
 
--- 2. Add Suzuki Swift as a new test car (only if it is not there yet).
+-- 2. Add Suzuki Swift as a used test car (only if it is not there yet).
 INSERT INTO Vehicles (Make, Model, `Year`, BasePrice, Colour, IsAvailable,
   VehicleType, FuelType, Seats, City, PriceSource, PriceDate, Features,
   ConditionNotes, UpdatedDate, OwnerUserId, ApprovalStatus)
-SELECT 'Suzuki','Swift',2026,4719000,'Red',1,'New','Petrol',5,'Multan',
-  'TEST DATA - illustrative price, Admin must verify',
+SELECT 'Suzuki','Swift',2022,3650000,'Red',1,'Used','Petrol',5,'Multan',
+  'TEST sample below PakWheels average checked 2027-01-01 - Admin must verify real price',
   DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%d'),
   'TEST DATA. Hatchback. CVT automatic. Air conditioner. Push start on GLX variant.',
-  'TEST catalogue car. Picture shows Swift in red.',
+  'TEST used car, good condition sample. Inspection is important before buying. Picture shows Swift in red.',
   DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%dT%H:%i:%s.0000000Z'),NULL,'Approved'
 WHERE NOT EXISTS (SELECT 1 FROM Vehicles
-  WHERE Make='Suzuki' AND Model='Swift' AND VehicleType='New' AND OwnerUserId IS NULL);
+  WHERE Make='Suzuki' AND Model='Swift' AND VehicleType IN ('New','Used') AND OwnerUserId IS NULL);
 
-INSERT INTO NewCars (VehicleId, Variant, Transmission, EngineCapacityCc,
-  GroupDiscountPercent, EstimatedDeliveryDays)
-SELECT v.VehicleId,'GLX CVT','Automatic',1197,2.5,60
-FROM Vehicles v
-WHERE v.Make='Suzuki' AND v.Model='Swift' AND v.VehicleType='New'
-  AND v.OwnerUserId IS NULL
-  AND NOT EXISTS (SELECT 1 FROM NewCars n WHERE n.VehicleId=v.VehicleId)
-ORDER BY v.VehicleId LIMIT 1;
+
+-- Existing Swift from an older setup becomes used too.
+UPDATE Vehicles SET `Year`=2022, BasePrice=3650000, VehicleType='Used',
+  PriceSource='TEST sample below PakWheels average checked 2027-01-01 - Admin must verify real price',
+  ConditionNotes='TEST used car, good condition sample. Inspection is important before buying.'
+WHERE Make='Suzuki' AND Model='Swift' AND OwnerUserId IS NULL;
+
+-- Mileage/condition for the 10 catalogue used cars (upsert = rerun safe).
+INSERT INTO UsedCars (VehicleId, MileageKm, `Condition`, InspectionStatus, RegistrationNumber, ChassisNumber, NumberOfOwners)
+SELECT v.VehicleId,58000,'Good (TEST sample)','Inspection needed',NULL,NULL,1
+FROM Vehicles v WHERE v.Make='Suzuki' AND v.Model='Alto' AND v.`Year`=2021 AND v.VehicleType='Used' AND v.OwnerUserId IS NULL
+ORDER BY v.VehicleId LIMIT 1
+ON DUPLICATE KEY UPDATE MileageKm=VALUES(MileageKm), `Condition`=VALUES(`Condition`), InspectionStatus=VALUES(InspectionStatus);
+INSERT INTO UsedCars (VehicleId, MileageKm, `Condition`, InspectionStatus, RegistrationNumber, ChassisNumber, NumberOfOwners)
+SELECT v.VehicleId,62000,'Good (TEST sample)','Inspection needed',NULL,NULL,1
+FROM Vehicles v WHERE v.Make='Suzuki' AND v.Model='Cultus' AND v.`Year`=2021 AND v.VehicleType='Used' AND v.OwnerUserId IS NULL
+ORDER BY v.VehicleId LIMIT 1
+ON DUPLICATE KEY UPDATE MileageKm=VALUES(MileageKm), `Condition`=VALUES(`Condition`), InspectionStatus=VALUES(InspectionStatus);
+INSERT INTO UsedCars (VehicleId, MileageKm, `Condition`, InspectionStatus, RegistrationNumber, ChassisNumber, NumberOfOwners)
+SELECT v.VehicleId,71000,'Good (TEST sample)','Inspection needed',NULL,NULL,1
+FROM Vehicles v WHERE v.Make='Suzuki' AND v.Model='Wagon R' AND v.VehicleType='Used' AND v.OwnerUserId IS NULL
+ORDER BY v.VehicleId LIMIT 1
+ON DUPLICATE KEY UPDATE MileageKm=VALUES(MileageKm), `Condition`=VALUES(`Condition`), InspectionStatus=VALUES(InspectionStatus);
+INSERT INTO UsedCars (VehicleId, MileageKm, `Condition`, InspectionStatus, RegistrationNumber, ChassisNumber, NumberOfOwners)
+SELECT v.VehicleId,54000,'Good (TEST sample)','Inspection needed',NULL,NULL,1
+FROM Vehicles v WHERE v.Make='Honda' AND v.Model='City' AND v.`Year`=2021 AND v.VehicleType='Used' AND v.OwnerUserId IS NULL
+ORDER BY v.VehicleId LIMIT 1
+ON DUPLICATE KEY UPDATE MileageKm=VALUES(MileageKm), `Condition`=VALUES(`Condition`), InspectionStatus=VALUES(InspectionStatus);
+INSERT INTO UsedCars (VehicleId, MileageKm, `Condition`, InspectionStatus, RegistrationNumber, ChassisNumber, NumberOfOwners)
+SELECT v.VehicleId,49000,'Good (TEST sample)','Inspection needed',NULL,NULL,1
+FROM Vehicles v WHERE v.Make='Toyota' AND v.Model='Yaris' AND v.VehicleType='Used' AND v.OwnerUserId IS NULL
+ORDER BY v.VehicleId LIMIT 1
+ON DUPLICATE KEY UPDATE MileageKm=VALUES(MileageKm), `Condition`=VALUES(`Condition`), InspectionStatus=VALUES(InspectionStatus);
+INSERT INTO UsedCars (VehicleId, MileageKm, `Condition`, InspectionStatus, RegistrationNumber, ChassisNumber, NumberOfOwners)
+SELECT v.VehicleId,68000,'Good (TEST sample)','Inspection needed',NULL,NULL,1
+FROM Vehicles v WHERE v.Make='Toyota' AND v.Model='Corolla' AND v.`Year`=2020 AND v.VehicleType='Used' AND v.OwnerUserId IS NULL
+ORDER BY v.VehicleId LIMIT 1
+ON DUPLICATE KEY UPDATE MileageKm=VALUES(MileageKm), `Condition`=VALUES(`Condition`), InspectionStatus=VALUES(InspectionStatus);
+INSERT INTO UsedCars (VehicleId, MileageKm, `Condition`, InspectionStatus, RegistrationNumber, ChassisNumber, NumberOfOwners)
+SELECT v.VehicleId,61000,'Good (TEST sample)','Inspection needed',NULL,NULL,1
+FROM Vehicles v WHERE v.Make='Honda' AND v.Model='Civic' AND v.`Year`=2020 AND v.VehicleType='Used' AND v.OwnerUserId IS NULL
+ORDER BY v.VehicleId LIMIT 1
+ON DUPLICATE KEY UPDATE MileageKm=VALUES(MileageKm), `Condition`=VALUES(`Condition`), InspectionStatus=VALUES(InspectionStatus);
+INSERT INTO UsedCars (VehicleId, MileageKm, `Condition`, InspectionStatus, RegistrationNumber, ChassisNumber, NumberOfOwners)
+SELECT v.VehicleId,72000,'Good (TEST sample)','Inspection needed',NULL,NULL,1
+FROM Vehicles v WHERE v.Make='Kia' AND v.Model='Sportage' AND v.`Year`=2020 AND v.VehicleType='Used' AND v.OwnerUserId IS NULL
+ORDER BY v.VehicleId LIMIT 1
+ON DUPLICATE KEY UPDATE MileageKm=VALUES(MileageKm), `Condition`=VALUES(`Condition`), InspectionStatus=VALUES(InspectionStatus);
+INSERT INTO UsedCars (VehicleId, MileageKm, `Condition`, InspectionStatus, RegistrationNumber, ChassisNumber, NumberOfOwners)
+SELECT v.VehicleId,55000,'Good (TEST sample)','Inspection needed',NULL,NULL,1
+FROM Vehicles v WHERE v.Make='Hyundai' AND v.Model='Tucson' AND v.VehicleType='Used' AND v.OwnerUserId IS NULL
+ORDER BY v.VehicleId LIMIT 1
+ON DUPLICATE KEY UPDATE MileageKm=VALUES(MileageKm), `Condition`=VALUES(`Condition`), InspectionStatus=VALUES(InspectionStatus);
+INSERT INTO UsedCars (VehicleId, MileageKm, `Condition`, InspectionStatus, RegistrationNumber, ChassisNumber, NumberOfOwners)
+SELECT v.VehicleId,38000,'Good (TEST sample)','Inspection needed',NULL,NULL,1
+FROM Vehicles v WHERE v.Make='Suzuki' AND v.Model='Swift' AND v.`Year`=2022 AND v.VehicleType='Used' AND v.OwnerUserId IS NULL
+ORDER BY v.VehicleId LIMIT 1
+ON DUPLICATE KEY UPDATE MileageKm=VALUES(MileageKm), `Condition`=VALUES(`Condition`), InspectionStatus=VALUES(InspectionStatus);
 
 -- 3. Add three clearly TEST used cars. No registration or chassis
 --    numbers are invented; those columns stay NULL.
@@ -308,7 +369,7 @@ INSERT INTO Vehicles (Make, Model, `Year`, BasePrice, Colour, IsAvailable,
   VehicleType, FuelType, Seats, City, PriceSource, PriceDate, Features,
   ConditionNotes, UpdatedDate, OwnerUserId, ApprovalStatus)
 SELECT 'Suzuki','Mehran',2001,450000,'Silver',1,'Used','Petrol',5,'Peshawar',
-  'TEST DATA - illustrative price, Admin must verify',
+  'TEST sample below PakWheels average checked 2027-01-01 - Admin must verify real price',
   DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%d'),
   'TEST used listing. Small budget car. Manual gear. Simple and cheap to maintain.',
   'TEST listing only. Old car. Buyer must inspect before any real deal.',
@@ -320,8 +381,8 @@ WHERE NOT EXISTS (SELECT 1 FROM Vehicles
 INSERT INTO Vehicles (Make, Model, `Year`, BasePrice, Colour, IsAvailable,
   VehicleType, FuelType, Seats, City, PriceSource, PriceDate, Features,
   ConditionNotes, UpdatedDate, OwnerUserId, ApprovalStatus)
-SELECT 'Toyota','Corolla',2017,4650000,'Grey',1,'Used','Petrol',5,'Lahore',
-  'TEST DATA - illustrative price, Admin must verify',
+SELECT 'Toyota','Corolla',2017,4200000,'Grey',1,'Used','Petrol',5,'Lahore',
+  'TEST sample below PakWheels average checked 2027-01-01 - Admin must verify real price',
   DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%d'),
   'TEST used listing. Family sedan. Automatic. Air conditioner. Alloy wheels.',
   'TEST listing only. Buyer must inspect and verify documents before any real deal.',
@@ -334,7 +395,7 @@ INSERT INTO Vehicles (Make, Model, `Year`, BasePrice, Colour, IsAvailable,
   VehicleType, FuelType, Seats, City, PriceSource, PriceDate, Features,
   ConditionNotes, UpdatedDate, OwnerUserId, ApprovalStatus)
 SELECT 'Suzuki','Bolan',1997,650000,'Blue',1,'Used','Petrol',7,'Hyderabad',
-  'TEST DATA - illustrative price, Admin must verify',
+  'TEST sample below PakWheels average checked 2027-01-01 - Admin must verify real price',
   DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%d'),
   'TEST used listing. Van shape. Manual gear. Good for family or small business load.',
   'TEST listing only. Old van. Buyer must inspect before any real deal.',
@@ -378,7 +439,7 @@ SELECT v.VehicleId,'suzuki-alto.jpg','image/jpeg',{{SIZE:suzuki-alto.jpg}},
   'cars/suzuki-alto.jpg',0,1,
   DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%dT%H:%i:%s.0000000Z'),'{{HASH:suzuki-alto.jpg}}'
 FROM Vehicles v
-WHERE v.Make='Suzuki' AND v.Model='Alto' AND v.VehicleType='New' AND v.OwnerUserId IS NULL
+WHERE v.Make='Suzuki' AND v.Model='Alto' AND v.`Year`=2021 AND v.VehicleType='Used' AND v.OwnerUserId IS NULL
   AND NOT EXISTS (SELECT 1 FROM CarImages c WHERE c.StoredPath='cars/suzuki-alto.jpg')
 ORDER BY v.VehicleId LIMIT 1;
 
@@ -388,7 +449,7 @@ SELECT v.VehicleId,'suzuki-cultus.jpg','image/jpeg',{{SIZE:suzuki-cultus.jpg}},
   'cars/suzuki-cultus.jpg',0,1,
   DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%dT%H:%i:%s.0000000Z'),'{{HASH:suzuki-cultus.jpg}}'
 FROM Vehicles v
-WHERE v.Make='Suzuki' AND v.Model='Cultus' AND v.VehicleType='New' AND v.OwnerUserId IS NULL
+WHERE v.Make='Suzuki' AND v.Model='Cultus' AND v.`Year`=2021 AND v.VehicleType='Used' AND v.OwnerUserId IS NULL
   AND NOT EXISTS (SELECT 1 FROM CarImages c WHERE c.StoredPath='cars/suzuki-cultus.jpg')
 ORDER BY v.VehicleId LIMIT 1;
 
@@ -398,7 +459,7 @@ SELECT v.VehicleId,'suzuki-wagon-r.jpg','image/jpeg',{{SIZE:suzuki-wagon-r.jpg}}
   'cars/suzuki-wagon-r.jpg',0,1,
   DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%dT%H:%i:%s.0000000Z'),'{{HASH:suzuki-wagon-r.jpg}}'
 FROM Vehicles v
-WHERE v.Make='Suzuki' AND v.Model='Wagon R' AND v.VehicleType='New' AND v.OwnerUserId IS NULL
+WHERE v.Make='Suzuki' AND v.Model='Wagon R' AND v.VehicleType='Used' AND v.OwnerUserId IS NULL
   AND NOT EXISTS (SELECT 1 FROM CarImages c WHERE c.StoredPath='cars/suzuki-wagon-r.jpg')
 ORDER BY v.VehicleId LIMIT 1;
 
@@ -408,7 +469,7 @@ SELECT v.VehicleId,'honda-city.jpg','image/jpeg',{{SIZE:honda-city.jpg}},
   'cars/honda-city.jpg',0,1,
   DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%dT%H:%i:%s.0000000Z'),'{{HASH:honda-city.jpg}}'
 FROM Vehicles v
-WHERE v.Make='Honda' AND v.Model='City' AND v.VehicleType='New' AND v.OwnerUserId IS NULL
+WHERE v.Make='Honda' AND v.Model='City' AND v.`Year`=2021 AND v.VehicleType='Used' AND v.OwnerUserId IS NULL
   AND NOT EXISTS (SELECT 1 FROM CarImages c WHERE c.StoredPath='cars/honda-city.jpg')
 ORDER BY v.VehicleId LIMIT 1;
 
@@ -418,7 +479,7 @@ SELECT v.VehicleId,'toyota-yaris.jpg','image/jpeg',{{SIZE:toyota-yaris.jpg}},
   'cars/toyota-yaris.jpg',0,1,
   DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%dT%H:%i:%s.0000000Z'),'{{HASH:toyota-yaris.jpg}}'
 FROM Vehicles v
-WHERE v.Make='Toyota' AND v.Model='Yaris' AND v.VehicleType='New' AND v.OwnerUserId IS NULL
+WHERE v.Make='Toyota' AND v.Model='Yaris' AND v.VehicleType='Used' AND v.OwnerUserId IS NULL
   AND NOT EXISTS (SELECT 1 FROM CarImages c WHERE c.StoredPath='cars/toyota-yaris.jpg')
 ORDER BY v.VehicleId LIMIT 1;
 
@@ -428,7 +489,7 @@ SELECT v.VehicleId,'toyota-corolla.jpg','image/jpeg',{{SIZE:toyota-corolla.jpg}}
   'cars/toyota-corolla.jpg',0,1,
   DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%dT%H:%i:%s.0000000Z'),'{{HASH:toyota-corolla.jpg}}'
 FROM Vehicles v
-WHERE v.Make='Toyota' AND v.Model='Corolla' AND v.VehicleType='New' AND v.OwnerUserId IS NULL
+WHERE v.Make='Toyota' AND v.Model='Corolla' AND v.`Year`=2020 AND v.VehicleType='Used' AND v.OwnerUserId IS NULL
   AND NOT EXISTS (SELECT 1 FROM CarImages c WHERE c.StoredPath='cars/toyota-corolla.jpg')
 ORDER BY v.VehicleId LIMIT 1;
 
@@ -438,7 +499,7 @@ SELECT v.VehicleId,'honda-civic.jpg','image/jpeg',{{SIZE:honda-civic.jpg}},
   'cars/honda-civic.jpg',0,1,
   DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%dT%H:%i:%s.0000000Z'),'{{HASH:honda-civic.jpg}}'
 FROM Vehicles v
-WHERE v.Make='Honda' AND v.Model='Civic' AND v.VehicleType='New' AND v.OwnerUserId IS NULL
+WHERE v.Make='Honda' AND v.Model='Civic' AND v.`Year`=2020 AND v.VehicleType='Used' AND v.OwnerUserId IS NULL
   AND NOT EXISTS (SELECT 1 FROM CarImages c WHERE c.StoredPath='cars/honda-civic.jpg')
 ORDER BY v.VehicleId LIMIT 1;
 
@@ -448,7 +509,7 @@ SELECT v.VehicleId,'kia-sportage.jpg','image/jpeg',{{SIZE:kia-sportage.jpg}},
   'cars/kia-sportage.jpg',0,1,
   DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%dT%H:%i:%s.0000000Z'),'{{HASH:kia-sportage.jpg}}'
 FROM Vehicles v
-WHERE v.Make='Kia' AND v.Model='Sportage' AND v.VehicleType='New' AND v.OwnerUserId IS NULL
+WHERE v.Make='Kia' AND v.Model='Sportage' AND v.`Year`=2020 AND v.VehicleType='Used' AND v.OwnerUserId IS NULL
   AND NOT EXISTS (SELECT 1 FROM CarImages c WHERE c.StoredPath='cars/kia-sportage.jpg')
 ORDER BY v.VehicleId LIMIT 1;
 
@@ -458,7 +519,7 @@ SELECT v.VehicleId,'hyundai-tucson.jpg','image/jpeg',{{SIZE:hyundai-tucson.jpg}}
   'cars/hyundai-tucson.jpg',0,1,
   DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%dT%H:%i:%s.0000000Z'),'{{HASH:hyundai-tucson.jpg}}'
 FROM Vehicles v
-WHERE v.Make='Hyundai' AND v.Model='Tucson' AND v.VehicleType='New' AND v.OwnerUserId IS NULL
+WHERE v.Make='Hyundai' AND v.Model='Tucson' AND v.VehicleType='Used' AND v.OwnerUserId IS NULL
   AND NOT EXISTS (SELECT 1 FROM CarImages c WHERE c.StoredPath='cars/hyundai-tucson.jpg')
 ORDER BY v.VehicleId LIMIT 1;
 
@@ -468,7 +529,7 @@ SELECT v.VehicleId,'suzuki-swift.jpg','image/jpeg',{{SIZE:suzuki-swift.jpg}},
   'cars/suzuki-swift.jpg',0,1,
   DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%dT%H:%i:%s.0000000Z'),'{{HASH:suzuki-swift.jpg}}'
 FROM Vehicles v
-WHERE v.Make='Suzuki' AND v.Model='Swift' AND v.VehicleType='New' AND v.OwnerUserId IS NULL
+WHERE v.Make='Suzuki' AND v.Model='Swift' AND v.`Year`=2022 AND v.VehicleType='Used' AND v.OwnerUserId IS NULL
   AND NOT EXISTS (SELECT 1 FROM CarImages c WHERE c.StoredPath='cars/suzuki-swift.jpg')
 ORDER BY v.VehicleId LIMIT 1;
 
@@ -530,7 +591,7 @@ SELECT v.VehicleId,NULL,10,'Open',
   DATE_FORMAT(DATE_ADD(CURDATE(),INTERVAL 21 DAY),'%Y-%m-%d'),
   ROUND(v.BasePrice*0.97),3.0,1.0,v.BasePrice,'TEST Suzuki Alto group deal'
 FROM Vehicles v
-WHERE v.Make='Suzuki' AND v.Model='Alto' AND v.VehicleType='New' AND v.OwnerUserId IS NULL
+WHERE v.Make='Suzuki' AND v.Model='Alto' AND v.`Year`=2021 AND v.VehicleType='Used' AND v.OwnerUserId IS NULL
   AND NOT EXISTS (SELECT 1 FROM GroupDeals d WHERE d.VehicleId=v.VehicleId
     AND d.SnapshotCarName='TEST Suzuki Alto group deal' AND d.Status='Open')
 ORDER BY v.VehicleId LIMIT 1;
@@ -543,7 +604,7 @@ SELECT v.VehicleId,NULL,8,'Open',
   DATE_FORMAT(DATE_ADD(CURDATE(),INTERVAL 28 DAY),'%Y-%m-%d'),
   ROUND(v.BasePrice*0.975),2.5,1.0,v.BasePrice,'TEST Suzuki Cultus group deal'
 FROM Vehicles v
-WHERE v.Make='Suzuki' AND v.Model='Cultus' AND v.VehicleType='New' AND v.OwnerUserId IS NULL
+WHERE v.Make='Suzuki' AND v.Model='Cultus' AND v.`Year`=2021 AND v.VehicleType='Used' AND v.OwnerUserId IS NULL
   AND NOT EXISTS (SELECT 1 FROM GroupDeals d WHERE d.VehicleId=v.VehicleId
     AND d.SnapshotCarName='TEST Suzuki Cultus group deal' AND d.Status='Open')
 ORDER BY v.VehicleId LIMIT 1;
@@ -556,7 +617,7 @@ SELECT v.VehicleId,NULL,8,'Open',
   DATE_FORMAT(DATE_ADD(CURDATE(),INTERVAL 28 DAY),'%Y-%m-%d'),
   ROUND(v.BasePrice*0.975),2.5,1.0,v.BasePrice,'TEST Suzuki Swift group deal'
 FROM Vehicles v
-WHERE v.Make='Suzuki' AND v.Model='Swift' AND v.VehicleType='New' AND v.OwnerUserId IS NULL
+WHERE v.Make='Suzuki' AND v.Model='Swift' AND v.`Year`=2022 AND v.VehicleType='Used' AND v.OwnerUserId IS NULL
   AND NOT EXISTS (SELECT 1 FROM GroupDeals d WHERE d.VehicleId=v.VehicleId
     AND d.SnapshotCarName='TEST Suzuki Swift group deal' AND d.Status='Open')
 ORDER BY v.VehicleId LIMIT 1;
@@ -569,7 +630,7 @@ SELECT v.VehicleId,NULL,6,'Open',
   DATE_FORMAT(DATE_ADD(CURDATE(),INTERVAL 30 DAY),'%Y-%m-%d'),
   ROUND(v.BasePrice*0.98),2.0,1.0,v.BasePrice,'TEST Honda City group deal'
 FROM Vehicles v
-WHERE v.Make='Honda' AND v.Model='City' AND v.VehicleType='New' AND v.OwnerUserId IS NULL
+WHERE v.Make='Honda' AND v.Model='City' AND v.`Year`=2021 AND v.VehicleType='Used' AND v.OwnerUserId IS NULL
   AND NOT EXISTS (SELECT 1 FROM GroupDeals d WHERE d.VehicleId=v.VehicleId
     AND d.SnapshotCarName='TEST Honda City group deal' AND d.Status='Open')
 ORDER BY v.VehicleId LIMIT 1;
@@ -582,7 +643,7 @@ SELECT v.VehicleId,NULL,5,'Open',
   DATE_FORMAT(DATE_ADD(CURDATE(),INTERVAL 35 DAY),'%Y-%m-%d'),
   ROUND(v.BasePrice*0.975),2.5,1.0,v.BasePrice,'TEST Toyota Corolla group deal'
 FROM Vehicles v
-WHERE v.Make='Toyota' AND v.Model='Corolla' AND v.VehicleType='New' AND v.OwnerUserId IS NULL
+WHERE v.Make='Toyota' AND v.Model='Corolla' AND v.`Year`=2020 AND v.VehicleType='Used' AND v.OwnerUserId IS NULL
   AND NOT EXISTS (SELECT 1 FROM GroupDeals d WHERE d.VehicleId=v.VehicleId
     AND d.SnapshotCarName='TEST Toyota Corolla group deal' AND d.Status='Open')
 ORDER BY v.VehicleId LIMIT 1;
@@ -595,7 +656,7 @@ SELECT v.VehicleId,NULL,5,'Open',
   DATE_FORMAT(DATE_ADD(CURDATE(),INTERVAL 35 DAY),'%Y-%m-%d'),
   ROUND(v.BasePrice*0.98),2.0,1.0,v.BasePrice,'TEST Honda Civic group deal'
 FROM Vehicles v
-WHERE v.Make='Honda' AND v.Model='Civic' AND v.VehicleType='New' AND v.OwnerUserId IS NULL
+WHERE v.Make='Honda' AND v.Model='Civic' AND v.`Year`=2020 AND v.VehicleType='Used' AND v.OwnerUserId IS NULL
   AND NOT EXISTS (SELECT 1 FROM GroupDeals d WHERE d.VehicleId=v.VehicleId
     AND d.SnapshotCarName='TEST Honda Civic group deal' AND d.Status='Open')
 ORDER BY v.VehicleId LIMIT 1;
@@ -608,10 +669,17 @@ SELECT v.VehicleId,NULL,4,'Open',
   DATE_FORMAT(DATE_ADD(CURDATE(),INTERVAL 42 DAY),'%Y-%m-%d'),
   ROUND(v.BasePrice*0.98),2.0,1.0,v.BasePrice,'TEST Kia Sportage group deal'
 FROM Vehicles v
-WHERE v.Make='Kia' AND v.Model='Sportage' AND v.VehicleType='New' AND v.OwnerUserId IS NULL
+WHERE v.Make='Kia' AND v.Model='Sportage' AND v.`Year`=2020 AND v.VehicleType='Used' AND v.OwnerUserId IS NULL
   AND NOT EXISTS (SELECT 1 FROM GroupDeals d WHERE d.VehicleId=v.VehicleId
     AND d.SnapshotCarName='TEST Kia Sportage group deal' AND d.Status='Open')
 ORDER BY v.VehicleId LIMIT 1;
+
+-- Existing open TEST deals from an older setup: refresh asking price and
+-- bargained group price from the used car, so saving stays honest.
+UPDATE GroupDeals d JOIN Vehicles v ON v.VehicleId=d.VehicleId
+SET d.SnapshotBasePrice=v.BasePrice,
+    d.NegotiatedPrice=ROUND(v.BasePrice*(1-d.DiscountPercent/100))
+WHERE d.Status='Open' AND d.SnapshotCarName LIKE 'TEST %group deal';
 
 COMMIT;
 '@
@@ -637,11 +705,11 @@ UPDATE Buyers SET Budget=8000000, PreferredModel='Toyota Corolla (TEST sample)',
   IsFinanced=0, BankPreApprovalRef=NULL
 WHERE BuyerId=@buyer;
 
--- Favourite cars: new Corolla + Civic.
+-- Favourite cars: used Corolla + Civic.
 INSERT IGNORE INTO FavouriteCars (UserId, VehicleId, CreatedDate)
 SELECT @buyer, v.VehicleId, DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%dT%H:%i:%s.0000000Z')
 FROM Vehicles v
-WHERE @buyer IS NOT NULL AND v.OwnerUserId IS NULL AND v.VehicleType='New'
+WHERE @buyer IS NOT NULL AND v.OwnerUserId IS NULL AND v.VehicleType='Used'
   AND ((v.Make='Toyota' AND v.Model='Corolla') OR (v.Make='Honda' AND v.Model='Civic'));
 
 -- Wishlist deals: Corolla + Civic TEST group deals.
@@ -653,12 +721,17 @@ WHERE @buyer IS NOT NULL AND d.Status='Open'
 
 -- Saved search (same FiltersJson shape the app saves).
 INSERT INTO SavedSearches (UserId, Name, QueryText, FiltersJson, CreatedDate)
-SELECT @buyer, 'TEST Corolla under 80 lakh', 'Corolla',
-  '{"type":"New","make":"Toyota","fuel":"Petrol","transmission":"Automatic","sort":"priceAsc","minPrice":0,"maxPrice":8000000,"minYear":0,"maxYear":0}',
+SELECT @buyer, 'TEST used Corolla under 60 lakh', 'Corolla',
+  '{"type":"Used","make":"Toyota","fuel":"Petrol","transmission":"Automatic","sort":"priceAsc","minPrice":0,"maxPrice":6000000,"minYear":0,"maxYear":0}',
   DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%dT%H:%i:%s.0000000Z')
 WHERE @buyer IS NOT NULL
   AND NOT EXISTS (SELECT 1 FROM SavedSearches s
-    WHERE s.UserId=@buyer AND s.Name='TEST Corolla under 80 lakh');
+    WHERE s.UserId=@buyer AND s.Name='TEST used Corolla under 60 lakh');
+-- Idempotent: an older setup row becomes Used / 60 lakh too.
+UPDATE SavedSearches
+SET QueryText='Corolla',
+  FiltersJson='{"type":"Used","make":"Toyota","fuel":"Petrol","transmission":"Automatic","sort":"priceAsc","minPrice":0,"maxPrice":6000000,"minYear":0,"maxYear":0}'
+WHERE UserId=@buyer AND Name='TEST used Corolla under 60 lakh';
 
 -- One group-deal booking in the honest pending state, exactly like
 -- JoinDeal creates it: Booking TokenPending + Token TokenPending +
@@ -821,7 +894,7 @@ UPDATE Buyers SET Budget=4000000, PreferredModel='Suzuki Cultus (TEST sample)' W
 INSERT INTO Vehicles (Make, Model, `Year`, BasePrice, Colour, IsAvailable,
   VehicleType, FuelType, Seats, City, PriceSource, PriceDate, Features,
   ConditionNotes, UpdatedDate, OwnerUserId, ApprovalStatus)
-SELECT 'Honda','Civic',2019,6200000,'White',1,'Used','Petrol',5,'Lahore',
+SELECT 'Honda','Civic',2019,5000000,'White',1,'Used','Petrol',5,'Lahore',
   'TEST DATA - sample dealer car, Admin must verify',
   DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%d'),
   'TEST sample dealer listing. Automatic. Air conditioner.',
@@ -832,7 +905,7 @@ WHERE @dealerOk IS NOT NULL AND NOT EXISTS (SELECT 1 FROM Vehicles
 INSERT INTO Vehicles (Make, Model, `Year`, BasePrice, Colour, IsAvailable,
   VehicleType, FuelType, Seats, City, PriceSource, PriceDate, Features,
   ConditionNotes, UpdatedDate, OwnerUserId, ApprovalStatus)
-SELECT 'Toyota','Yaris',2021,5100000,'White',0,'Used','Petrol',5,'Lahore',
+SELECT 'Toyota','Yaris',2021,3900000,'White',0,'Used','Petrol',5,'Lahore',
   'TEST DATA - sample dealer car waiting Admin approval',
   DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%d'),
   'TEST sample dealer listing waiting for Admin approval.',
@@ -936,7 +1009,7 @@ SELECT @b3, 25000, NULL, 'Cancelled' WHERE @b3 IS NOT NULL
 INSERT IGNORE INTO FavouriteCars (UserId, VehicleId, CreatedDate)
 SELECT @buyerOk, v.VehicleId, DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%dT%H:%i:%s.0000000Z')
 FROM Vehicles v WHERE @buyerOk IS NOT NULL AND v.OwnerUserId IS NULL
-  AND v.Make='Honda' AND v.Model='City' AND v.VehicleType='New';
+  AND v.Make='Honda' AND v.Model='City' AND v.VehicleType='Used';
 INSERT IGNORE INTO Wishlist (UserId, DealId, CreatedDate)
 SELECT @buyerOk, DealId, DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%dT%H:%i:%s.0000000Z')
 FROM GroupDeals WHERE @buyerOk IS NOT NULL AND Status='Open'
@@ -1060,7 +1133,7 @@ WHERE @d03 IS NOT NULL AND NOT EXISTS (SELECT 1 FROM DealerApplications
 INSERT INTO Vehicles (Make, Model, `Year`, BasePrice, Colour, IsAvailable,
   VehicleType, FuelType, Seats, City, PriceSource, PriceDate, Features,
   ConditionNotes, UpdatedDate, OwnerUserId, ApprovalStatus)
-SELECT 'Suzuki','Alto',2023,2850000,'Silver',1,'Used','Petrol',5,'Lahore',
+SELECT 'Suzuki','Alto',2023,2600000,'Silver',1,'Used','Petrol',5,'Lahore',
   'TEST DATA - sample dealer 03 car, Admin must verify',
   DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%d'),
   'TEST sample dealer 03 listing. Automatic. Air conditioner.',
@@ -1113,7 +1186,7 @@ WHERE @d04 IS NOT NULL AND NOT EXISTS (SELECT 1 FROM DealerApplications
 INSERT INTO Vehicles (Make, Model, `Year`, BasePrice, Colour, IsAvailable,
   VehicleType, FuelType, Seats, City, PriceSource, PriceDate, Features,
   ConditionNotes, UpdatedDate, OwnerUserId, ApprovalStatus)
-SELECT 'Suzuki','Cultus',2022,4200000,'Silver',1,'Used','Petrol',5,'Karachi',
+SELECT 'Suzuki','Cultus',2022,3300000,'Silver',1,'Used','Petrol',5,'Karachi',
   'TEST DATA - sample dealer 04 car, Admin must verify',
   DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%d'),
   'TEST sample dealer 04 listing. Automatic. Air conditioner.',
@@ -1166,7 +1239,7 @@ WHERE @d05 IS NOT NULL AND NOT EXISTS (SELECT 1 FROM DealerApplications
 INSERT INTO Vehicles (Make, Model, `Year`, BasePrice, Colour, IsAvailable,
   VehicleType, FuelType, Seats, City, PriceSource, PriceDate, Features,
   ConditionNotes, UpdatedDate, OwnerUserId, ApprovalStatus)
-SELECT 'Honda','City',2023,4400000,'White',1,'Used','Petrol',5,'Lahore',
+SELECT 'Honda','City',2023,4300000,'White',1,'Used','Petrol',5,'Lahore',
   'TEST DATA - sample dealer 05 car, Admin must verify',
   DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%d'),
   'TEST sample dealer 05 listing. Automatic. Air conditioner.',
@@ -1219,7 +1292,7 @@ WHERE @d06 IS NOT NULL AND NOT EXISTS (SELECT 1 FROM DealerApplications
 INSERT INTO Vehicles (Make, Model, `Year`, BasePrice, Colour, IsAvailable,
   VehicleType, FuelType, Seats, City, PriceSource, PriceDate, Features,
   ConditionNotes, UpdatedDate, OwnerUserId, ApprovalStatus)
-SELECT 'Toyota','Yaris',2022,4600000,'White',1,'Used','Petrol',5,'Faisalabad',
+SELECT 'Toyota','Yaris',2022,4250000,'White',1,'Used','Petrol',5,'Faisalabad',
   'TEST DATA - sample dealer 06 car, Admin must verify',
   DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%d'),
   'TEST sample dealer 06 listing. Automatic. Air conditioner.',
@@ -1272,7 +1345,7 @@ WHERE @d07 IS NOT NULL AND NOT EXISTS (SELECT 1 FROM DealerApplications
 INSERT INTO Vehicles (Make, Model, `Year`, BasePrice, Colour, IsAvailable,
   VehicleType, FuelType, Seats, City, PriceSource, PriceDate, Features,
   ConditionNotes, UpdatedDate, OwnerUserId, ApprovalStatus)
-SELECT 'Toyota','Corolla',2021,6800000,'White',1,'Used','Petrol',5,'Lahore',
+SELECT 'Toyota','Corolla',2021,5300000,'White',1,'Used','Petrol',5,'Lahore',
   'TEST DATA - sample dealer 07 car, Admin must verify',
   DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%d'),
   'TEST sample dealer 07 listing. Automatic. Air conditioner.',
@@ -1325,7 +1398,7 @@ WHERE @d08 IS NOT NULL AND NOT EXISTS (SELECT 1 FROM DealerApplications
 INSERT INTO Vehicles (Make, Model, `Year`, BasePrice, Colour, IsAvailable,
   VehicleType, FuelType, Seats, City, PriceSource, PriceDate, Features,
   ConditionNotes, UpdatedDate, OwnerUserId, ApprovalStatus)
-SELECT 'Honda','Civic',2022,7900000,'White',1,'Used','Petrol',5,'Karachi',
+SELECT 'Honda','Civic',2022,6500000,'White',1,'Used','Petrol',5,'Karachi',
   'TEST DATA - sample dealer 08 car, Admin must verify',
   DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%d'),
   'TEST sample dealer 08 listing. Automatic. Air conditioner.',
@@ -1378,7 +1451,7 @@ WHERE @d09 IS NOT NULL AND NOT EXISTS (SELECT 1 FROM DealerApplications
 INSERT INTO Vehicles (Make, Model, `Year`, BasePrice, Colour, IsAvailable,
   VehicleType, FuelType, Seats, City, PriceSource, PriceDate, Features,
   ConditionNotes, UpdatedDate, OwnerUserId, ApprovalStatus)
-SELECT 'Kia','Sportage',2021,9200000,'White',1,'Used','Petrol',5,'Islamabad',
+SELECT 'Kia','Sportage',2021,5900000,'White',1,'Used','Petrol',5,'Islamabad',
   'TEST DATA - sample dealer 09 car, Admin must verify',
   DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%d'),
   'TEST sample dealer 09 listing. Automatic. Air conditioner.',
@@ -1431,7 +1504,7 @@ WHERE @d10 IS NOT NULL AND NOT EXISTS (SELECT 1 FROM DealerApplications
 INSERT INTO Vehicles (Make, Model, `Year`, BasePrice, Colour, IsAvailable,
   VehicleType, FuelType, Seats, City, PriceSource, PriceDate, Features,
   ConditionNotes, UpdatedDate, OwnerUserId, ApprovalStatus)
-SELECT 'Hyundai','Tucson',2022,8100000,'Red',1,'Used','Petrol',5,'Rawalpindi',
+SELECT 'Hyundai','Tucson',2022,6100000,'Red',1,'Used','Petrol',5,'Rawalpindi',
   'TEST DATA - sample dealer 10 car, Admin must verify',
   DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%d'),
   'TEST sample dealer 10 listing. Automatic. Air conditioner.',
@@ -1484,7 +1557,7 @@ WHERE @d11 IS NOT NULL AND NOT EXISTS (SELECT 1 FROM DealerApplications
 INSERT INTO Vehicles (Make, Model, `Year`, BasePrice, Colour, IsAvailable,
   VehicleType, FuelType, Seats, City, PriceSource, PriceDate, Features,
   ConditionNotes, UpdatedDate, OwnerUserId, ApprovalStatus)
-SELECT 'Suzuki','Swift',2023,4500000,'Red',0,'Used','Petrol',5,'Multan',
+SELECT 'Suzuki','Swift',2023,4000000,'Red',0,'Used','Petrol',5,'Multan',
   'TEST DATA - sample dealer 11 car, Admin must verify',
   DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%d'),
   'TEST sample dealer 11 listing. Automatic. Air conditioner.',
@@ -1516,7 +1589,7 @@ WHERE @d12 IS NOT NULL AND NOT EXISTS (SELECT 1 FROM DealerApplications
 INSERT INTO Vehicles (Make, Model, `Year`, BasePrice, Colour, IsAvailable,
   VehicleType, FuelType, Seats, City, PriceSource, PriceDate, Features,
   ConditionNotes, UpdatedDate, OwnerUserId, ApprovalStatus)
-SELECT 'Suzuki','Wagon R',2021,3400000,'Red',0,'Used','Petrol',5,'Islamabad',
+SELECT 'Suzuki','Wagon R',2021,2650000,'Red',0,'Used','Petrol',5,'Islamabad',
   'TEST DATA - sample dealer 12 car, Admin must verify',
   DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%d'),
   'TEST sample dealer 12 listing. Automatic. Air conditioner.',
@@ -1548,7 +1621,7 @@ WHERE @d13 IS NOT NULL AND NOT EXISTS (SELECT 1 FROM DealerApplications
 INSERT INTO Vehicles (Make, Model, `Year`, BasePrice, Colour, IsAvailable,
   VehicleType, FuelType, Seats, City, PriceSource, PriceDate, Features,
   ConditionNotes, UpdatedDate, OwnerUserId, ApprovalStatus)
-SELECT 'Suzuki','Mehran',2018,1400000,'Silver',0,'Used','Petrol',5,'Peshawar',
+SELECT 'Suzuki','Mehran',2018,1150000,'Silver',0,'Used','Petrol',5,'Peshawar',
   'TEST DATA - sample dealer 13 car, Admin must verify',
   DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%d'),
   'TEST sample dealer 13 listing. Automatic. Air conditioner.',
@@ -1580,7 +1653,7 @@ WHERE @d14 IS NOT NULL AND NOT EXISTS (SELECT 1 FROM DealerApplications
 INSERT INTO Vehicles (Make, Model, `Year`, BasePrice, Colour, IsAvailable,
   VehicleType, FuelType, Seats, City, PriceSource, PriceDate, Features,
   ConditionNotes, UpdatedDate, OwnerUserId, ApprovalStatus)
-SELECT 'Suzuki','Bolan',2019,1900000,'Blue',0,'Used','Petrol',5,'Hyderabad',
+SELECT 'Suzuki','Bolan',2019,1600000,'Blue',0,'Used','Petrol',5,'Hyderabad',
   'TEST DATA - sample dealer 14 car, Admin must verify',
   DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%d'),
   'TEST sample dealer 14 listing. Automatic. Air conditioner.',
@@ -1612,7 +1685,7 @@ WHERE @d15 IS NOT NULL AND NOT EXISTS (SELECT 1 FROM DealerApplications
 INSERT INTO Vehicles (Make, Model, `Year`, BasePrice, Colour, IsAvailable,
   VehicleType, FuelType, Seats, City, PriceSource, PriceDate, Features,
   ConditionNotes, UpdatedDate, OwnerUserId, ApprovalStatus)
-SELECT 'Toyota','Corolla',2020,5900000,'Grey',1,'Used','Petrol',5,'Lahore',
+SELECT 'Toyota','Corolla',2020,4750000,'Grey',1,'Used','Petrol',5,'Lahore',
   'TEST DATA - sample dealer 15 car, Admin must verify',
   DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-%d'),
   'TEST sample dealer 15 listing. Automatic. Air conditioner.',
@@ -1661,6 +1734,60 @@ SELECT b.BookingId, 25000, NULL, 'PendingVerification', 'Token', NULL
 FROM Bookings b JOIN Users u ON u.UserId=b.BuyerId
 WHERE u.Email LIKE 'buyer%@sample.autonexa.test' AND b.Status<>'Cancelled'
   AND NOT EXISTS (SELECT 1 FROM Payments p WHERE p.BookingId=b.BookingId AND p.PaymentType='Token');
+
+
+-- Price refresh on re-run: existing sample dealer cars/deals follow
+-- the PakWheels-average-below prices above (docs/PAKWHEELS-PRICE-CHECK.md).
+UPDATE Vehicles v JOIN Users u ON u.UserId=v.OwnerUserId
+SET v.BasePrice=CASE
+  WHEN v.Model='Alto' AND v.`Year`=2023 THEN 2600000
+  WHEN v.Model='Cultus' AND v.`Year`=2022 THEN 3300000
+  WHEN v.Model='City' AND v.`Year`=2023 THEN 4300000
+  WHEN v.Model='Yaris' AND v.`Year`=2022 THEN 4250000
+  WHEN v.Model='Corolla' AND v.`Year`=2021 THEN 5300000
+  WHEN v.Model='Civic' AND v.`Year`=2022 THEN 6500000
+  WHEN v.Model='Sportage' AND v.`Year`=2021 THEN 5900000
+  WHEN v.Model='Tucson' AND v.`Year`=2022 THEN 6100000
+  WHEN v.Model='Swift' AND v.`Year`=2023 THEN 4000000
+  WHEN v.Model='Wagon R' AND v.`Year`=2021 THEN 2650000
+  WHEN v.Model='Mehran' AND v.`Year`=2018 THEN 1150000
+  WHEN v.Model='Bolan' AND v.`Year`=2019 THEN 1600000
+  WHEN v.Model='Corolla' AND v.`Year`=2020 THEN 4750000
+  ELSE v.BasePrice END,
+  v.PriceSource='TEST sample dealer price reduced 2027-01-01 - Admin must verify real price'
+WHERE u.Email LIKE '%@sample.autonexa.test';
+UPDATE GroupDeals d JOIN Vehicles v ON v.VehicleId=d.VehicleId
+SET d.SnapshotBasePrice=v.BasePrice,
+    d.NegotiatedPrice=ROUND(v.BasePrice*(1-d.DiscountPercent/100))
+WHERE d.Status='Open' AND d.SnapshotCarName LIKE 'TEST %';
+
+
+-- Basic specs for every sample car: variant, transmission, engine cc.
+-- (Spec table is NewCars; cards/detail read cc/transmission from there.)
+INSERT INTO NewCars (VehicleId, Variant, Transmission, EngineCapacityCc,
+    GroupDiscountPercent, EstimatedDeliveryDays)
+SELECT v.VehicleId,
+  CASE v.Model WHEN 'Alto' THEN 'VXR AGS' WHEN 'Cultus' THEN 'VXL AGS'
+    WHEN 'Wagon R' THEN 'VXL AGS' WHEN 'City' THEN '1.2 CVT'
+    WHEN 'Yaris' THEN 'ATIV CVT 1.3' WHEN 'Corolla' THEN 'Altis 1.6 CVT'
+    WHEN 'Civic' THEN 'Oriel 1.8 CVT' WHEN 'Sportage' THEN 'FWD'
+    WHEN 'Tucson' THEN 'GLS Sport' WHEN 'Swift' THEN 'GL CVT'
+    WHEN 'Mehran' THEN 'VX' WHEN 'Bolan' THEN 'VX' ELSE '' END,
+  CASE WHEN v.Model IN ('Mehran','Bolan') THEN 'Manual' ELSE 'Automatic' END,
+  CASE v.Model WHEN 'Alto' THEN 660 WHEN 'Cultus' THEN 998
+    WHEN 'Wagon R' THEN 998 WHEN 'City' THEN 1199 WHEN 'Yaris' THEN 1329
+    WHEN 'Corolla' THEN 1598 WHEN 'Civic' THEN 1799 WHEN 'Sportage' THEN 1999
+    WHEN 'Tucson' THEN 1999 WHEN 'Swift' THEN 1197 WHEN 'Mehran' THEN 796
+    WHEN 'Bolan' THEN 796 ELSE 0 END,
+  CASE v.Model WHEN 'Alto' THEN 3.0 WHEN 'Cultus' THEN 2.5
+    WHEN 'Wagon R' THEN 2.5 WHEN 'City' THEN 2.0 WHEN 'Yaris' THEN 2.0
+    WHEN 'Corolla' THEN 2.5 WHEN 'Civic' THEN 2.0 WHEN 'Sportage' THEN 2.0
+    WHEN 'Tucson' THEN 2.0 WHEN 'Swift' THEN 2.5 ELSE 2.5 END, 14
+FROM Vehicles v
+WHERE v.VehicleType='Used' AND (v.OwnerUserId IS NULL
+  OR v.OwnerUserId IN (SELECT UserId FROM Users WHERE Email LIKE '%@sample.autonexa.test'))
+ON DUPLICATE KEY UPDATE Variant=VALUES(Variant), Transmission=VALUES(Transmission),
+  EngineCapacityCc=VALUES(EngineCapacityCc), GroupDiscountPercent=VALUES(GroupDiscountPercent);
 
 COMMIT;
 

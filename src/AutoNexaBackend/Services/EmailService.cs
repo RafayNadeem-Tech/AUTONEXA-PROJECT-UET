@@ -74,49 +74,109 @@ public class EmailService
     }
 
     // Operator check. No OTP is generated and no message is sent.
-    public void CheckConnection()
+    // Returns the port that actually worked, so the start script can
+    // set AUTONEXA_SMTP_PORT to the working mode for the backend run.
+    public int CheckConnection()
     {
         if (!IsConfigured)
             throw new InvalidOperationException("Email service not configured.");
-        Deliver(null);
+        return Deliver(null);
     }
 
-    private void Deliver(MimeMessage message)
+    private int Deliver(MimeMessage message)
     {
         // Only the loopback demo mailbox may run without TLS.
         bool localDemo = SslAllowedOff &&
             Environment.GetEnvironmentVariable("AUTONEXA_SMTP_SSL") == "false";
-        var mode = localDemo ? SecureSocketOptions.None
-            : port == 465 ? SecureSocketOptions.SslOnConnect : SecureSocketOptions.StartTls;
-        using var client = new MailKit.Net.Smtp.SmtpClient { Timeout = 20000 };
-        string stage = "connecting";
-        try
+        // Gmail port 465 (direct TLS) is blocked or reset by some
+        // networks, antivirus and firewalls. That shows up as an
+        // IOException while connecting/authenticating - the connection
+        // dropped, Gmail never judged the password. A wrong App
+        // Password is different: AuthenticationException / SMTP 535.
+        // So: on a connection IOException before sending, fall back
+        // from 465 SslOnConnect to 587 StartTls. Never fall back on
+        // an authentication rejection (that would mask a wrong
+        // Password 3), and never retry after the sending stage starts
+        // (the server may already have accepted the OTP email).
+        var attempts = new List<(int Port, SecureSocketOptions Mode)>();
+        if (localDemo)
+            attempts.Add((port, SecureSocketOptions.None));
+        else if (port == 465)
         {
-            client.Connect(host, port, mode);
-            if (!localDemo)
+            attempts.Add((465, SecureSocketOptions.SslOnConnect));
+            attempts.Add((587, SecureSocketOptions.StartTls));
+        }
+        else
+            attempts.Add((port, SecureSocketOptions.StartTls));
+
+        for (int i = 0; i < attempts.Count; i++)
+        {
+            var (attemptPort, mode) = attempts[i];
+            bool lastAttempt = i == attempts.Count - 1;
+            using var client = new MailKit.Net.Smtp.SmtpClient { Timeout = 20000 };
+            string stage = "connecting";
+            try
             {
-                stage = "authenticating";
-                client.Authenticate(user, password);
+                client.Connect(host, attemptPort, mode);
+                if (!localDemo)
+                {
+                    stage = "authenticating";
+                    client.Authenticate(user, password);
+                }
+                if (message == null)
+                {
+                    Console.WriteLine(localDemo
+                        ? "Local mailbox connected."
+                        : $"SMTP login succeeded on port {attemptPort} ({mode}).");
+                    return attemptPort;
+                }
+                stage = "sending";
+                client.Send(message);
+                Console.WriteLine($"[Email] SMTP server accepted the message on port {attemptPort} ({mode}). Inbox delivery is not confirmed.");
+                return attemptPort;
             }
-            if (message == null)
+            catch (Exception ex)
             {
-                Console.WriteLine(localDemo ? "Local mailbox connected." : "SMTP login succeeded.");
-                return;
+                string detail = ex is MailKit.Net.Smtp.SmtpCommandException smtp
+                    ? "SMTP status " + (int)smtp.StatusCode
+                    : ex.GetType().Name +
+                      (ex.InnerException == null ? "" : " / " + ex.InnerException.GetType().Name);
+                Console.WriteLine($"[Email] Failure while {stage} on port {attemptPort} ({mode}): {detail}");
+                bool authRejected =
+                    ex is AuthenticationException ||
+                    (ex is MailKit.Net.Smtp.SmtpCommandException cmd &&
+                     (int)cmd.StatusCode == 535);
+                if (authRejected)
+                {
+                    Console.WriteLine("[Email] Gmail rejected the login. Check Password 3 is the " +
+                        "16-letter App Password for " + user + ", not the Gmail account password.");
+                    throw;
+                }
+                bool connectionDropped =
+                    ex is System.IO.IOException ||
+                    ex.InnerException is System.IO.IOException ||
+                    ex is System.Net.Sockets.SocketException ||
+                    ex.InnerException is System.Net.Sockets.SocketException;
+                if (!lastAttempt && connectionDropped && stage != "sending")
+                {
+                    Console.WriteLine("[Email] Connection dropped before sending " +
+                        "(network, firewall or antivirus may block this port). " +
+                        $"Trying port {attempts[i + 1].Port} ({attempts[i + 1].Mode})...");
+                    continue;
+                }
+                if (connectionDropped)
+                    Console.WriteLine("[Email] Connection dropped - this is a network/TLS/firewall " +
+                        "problem, not proof Password 3 is wrong. Check internet, antivirus/" +
+                        "firewall SMTP blocking, and that ports 465/587 are allowed.");
+                throw;
             }
-            stage = "sending";
-            client.Send(message);
-            Console.WriteLine("[Email] SMTP server accepted the message. Inbox delivery is not confirmed.");
+            finally
+            {
+                // Failure to close after acceptance must not trigger another OTP.
+                if (client.IsConnected)
+                    try { client.Disconnect(true); } catch (Exception) { }
+            }
         }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"[Email] Failure while {stage} on port {port} ({mode}): {ex.GetType().Name}");
-            throw;
-        }
-        finally
-        {
-            // Failure to close after acceptance must not trigger another OTP.
-            if (client.IsConnected)
-                try { client.Disconnect(true); } catch (Exception) { }
-        }
+        throw new InvalidOperationException("Email delivery failed."); // unreachable
     }
 }

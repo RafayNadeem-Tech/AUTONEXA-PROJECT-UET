@@ -119,7 +119,7 @@ public static class DealerEndpoints
                 req.BasePrice, req.GroupDiscountPercent, req.Seats, req.EngineCapacityCc);
             if (error != null) return ApiHelpers.Error(error);
             db.UpdateCar(id, req.Make.Trim(), req.Model.Trim(), req.Year, req.BasePrice,
-                (req.Colour ?? "").Trim(), req.VehicleType == "Used" ? "Used" : "New",
+                (req.Colour ?? "").Trim(), req.VehicleType == "New" ? "New" : "Used",
                 (req.Variant ?? "").Trim(), req.Transmission ?? "Automatic",
                 req.EngineCapacityCc, req.GroupDiscountPercent, req.EstimatedDeliveryDays,
                 req.MileageKm, req.Condition ?? "", req.VehicleType == "Used" ? "Pending" : "",

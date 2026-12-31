@@ -21,7 +21,45 @@ using Microsoft.AspNetCore.RateLimiting;
 //   time on the laptop; normally run by 5-SETUP-TEST-DATA.ps1)
 // Secrets ONLY in environment variables, never in code or zip.
 
-if (args.Length == 1 && args[0] == "check-smtp")
+// Terminal commands must NEVER fall through to the web host. An
+// unknown/misspelled command (or an old build without the command)
+// previously started the backend with SMTP unset, so login failed.
+// Any argument that is not a known terminal command exits here.
+string command = args.Length > 0 ? args[0].Trim().ToLowerInvariant() : "";
+string[] terminalCommands = { "check-smtp", "create-admin",
+    "create-test-buyer", "create-sample-account",
+    "reset-admin-password", "unlock-account", "convert-to-dealer",
+    "run-reminders" };
+if (command.Length > 0 && !terminalCommands.Contains(command))
+{
+    Console.Error.WriteLine("Unknown AutoNexa terminal command: " + args[0]);
+    Console.Error.WriteLine("Known commands: " + string.Join(", ", terminalCommands));
+    Console.Error.WriteLine("Backend was NOT started. Run with no command to start the backend.");
+    return 2;
+}
+if (command == "convert-to-dealer")
+{
+    // Validate before touching the database: placeholder text from
+    // instructions must fail clearly, never convert/start anything.
+    string convertEmail = (Environment.GetEnvironmentVariable(
+        "AUTONEXA_CONVERT_EMAIL") ?? "").Trim().ToLowerInvariant();
+    bool placeholder = convertEmail.Length == 0
+        || convertEmail.Contains("your-")
+        || convertEmail.Contains("example")
+        || convertEmail.Contains("placeholder");
+    bool shapeOk = System.Text.RegularExpressions.Regex.IsMatch(
+        convertEmail, @"^[^@\s]+@[^@\s]+\.[^@\s]+$");
+    if (placeholder || !shapeOk)
+    {
+        Console.Error.WriteLine(
+            "Set AUTONEXA_CONVERT_EMAIL to the real Buyer email first, " +
+            "for example in 6-CONVERT-TO-DEALER.ps1. Nothing was changed; backend was NOT started.");
+        return 2;
+    }
+    Environment.SetEnvironmentVariable("AUTONEXA_CONVERT_EMAIL", convertEmail);
+}
+
+if (command == "check-smtp")
 {
     var mail = new EmailService();
     if (!mail.IsConfigured)
@@ -29,7 +67,15 @@ if (args.Length == 1 && args[0] == "check-smtp")
         Console.Error.WriteLine("Configure the SMTP host, username and app password first.");
         return 1;
     }
-    try { mail.CheckConnection(); return 0; }
+    try
+    {
+        int workingPort = mail.CheckConnection();
+        // Machine-readable line for 1-START-BACKEND.ps1: it sets
+        // AUTONEXA_SMTP_PORT to the port that actually worked
+        // (465 direct TLS, or 587 STARTTLS fallback) for the run.
+        Console.WriteLine("AUTONEXA_SMTP_WORKING_PORT=" + workingPort);
+        return 0;
+    }
     catch (Exception) { return 1; }
 }
 
@@ -53,7 +99,7 @@ var auth = new AuthService(db, emailService);
 var deals = new DealService(db);
 
 // ---- Terminal-only Admin commands (exit before starting the server) ----
-if (args.Length > 0 && args[0] == "create-admin")
+if (command == "create-admin")
 {
     var (ok, message) = auth.CreateAdminFromTerminal(
         Environment.GetEnvironmentVariable("AUTONEXA_ADMIN_NAME") ?? "",
@@ -63,7 +109,7 @@ if (args.Length > 0 && args[0] == "create-admin")
     Console.WriteLine(message);
     return ok ? 0 : 1;
 }
-if (args.Length > 0 && args[0] == "create-test-buyer")
+if (command == "create-test-buyer")
 {
     var (ok, message) = auth.CreateTestBuyerFromTerminal(
         Environment.GetEnvironmentVariable("AUTONEXA_TEST_BUYER_EMAIL") ?? "",
@@ -72,7 +118,7 @@ if (args.Length > 0 && args[0] == "create-test-buyer")
     Console.WriteLine(message);
     return ok ? 0 : 1;
 }
-if (args.Length > 0 && args[0] == "create-sample-account")
+if (command == "create-sample-account")
 {
     var (ok, message) = auth.CreateSampleAccountFromTerminal(
         Environment.GetEnvironmentVariable("AUTONEXA_SAMPLE_EMAIL") ?? "",
@@ -85,7 +131,7 @@ if (args.Length > 0 && args[0] == "create-sample-account")
     Console.WriteLine(message);
     return ok ? 0 : 1;
 }
-if (args.Length > 0 && args[0] == "reset-admin-password")
+if (command == "reset-admin-password")
 {
     var (ok, message) = auth.ResetAdminPasswordFromTerminal(
         Environment.GetEnvironmentVariable("AUTONEXA_ADMIN_EMAIL") ?? "",
@@ -93,7 +139,7 @@ if (args.Length > 0 && args[0] == "reset-admin-password")
     Console.WriteLine(message);
     return ok ? 0 : 1;
 }
-if (args.Length > 0 && args[0] == "unlock-account")
+if (command == "unlock-account")
 {
     // Terminal-only lockout rescue (M4): AUTONEXA_ADMIN_EMAIL=<email>
     bool unlocked = db.UnlockAccountByEmail(
@@ -103,7 +149,21 @@ if (args.Length > 0 && args[0] == "unlock-account")
         : "No account found with that email.");
     return unlocked ? 0 : 1;
 }
-if (args.Length > 0 && args[0] == "run-reminders")
+if (command == "convert-to-dealer")
+{
+    // Terminal-only: convert existing Buyer account to Dealer by email.
+    // No password needed/changed; bookings/wishlist/history preserved.
+    string email = Environment.GetEnvironmentVariable("AUTONEXA_CONVERT_EMAIL") ?? "";
+    var target = db.GetUserByEmail(email);
+    if (target == null) { Console.WriteLine("No account found with that email."); return 1; }
+    if (target.Role == "Admin") { Console.WriteLine("Admin account cannot be converted."); return 1; }
+    if (target.Role == "Dealer") { Console.WriteLine("Account is already Dealer: " + target.Email); return 0; }
+    db.SetUserRole(target.UserId, "Dealer");
+    db.Audit(target.UserId, "RoleChangedTerminal", "Buyer -> Dealer by terminal convert-to-dealer");
+    Console.WriteLine("Converted to Dealer: " + target.Email + ". Login again with same password + OTP. Buyer features remain available.");
+    return 0;
+}
+if (command == "run-reminders")
 {
     int sent = db.RunReminders();
     Console.WriteLine("Reminders checked. " + sent + " notification(s) sent.");

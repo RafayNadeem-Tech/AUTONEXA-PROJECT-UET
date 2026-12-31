@@ -848,18 +848,18 @@ UPDATE Payments p
     private void SeedIfEmpty()
     {
         if (ScalarLong("SELECT COUNT(*) FROM Vehicles") > 0) return;
-        // make, model, year, price, colour, variant, transmission, cc, discount%, delivery days, fuel, seats
-        InsertCar("Suzuki", "Alto", 2026, 3032000, "White", "New", "VXR AGS", "Automatic", 660, 3, 60, 0, "", "", "Petrol", 5);
-        InsertCar("Suzuki", "Cultus", 2026, 4546000, "Silver", "New", "VXL AGS", "Automatic", 998, 2.5m, 60, 0, "", "", "Petrol", 5);
-        InsertCar("Suzuki", "Wagon R", 2026, 3741000, "Grey", "New", "VXL AGS", "Automatic", 998, 2.5m, 60, 0, "", "", "Petrol", 5);
-        InsertCar("Honda", "City", 2026, 4689000, "Black", "New", "1.2 CVT", "Automatic", 1199, 2, 55, 0, "", "", "Petrol", 5);
-        InsertCar("Toyota", "Yaris", 2026, 4876000, "White", "New", "ATIV CVT", "Automatic", 1329, 2, 55, 0, "", "", "Petrol", 5);
-        InsertCar("Toyota", "Corolla", 2026, 7499000, "Silver", "New", "Altis 1.6 CVT", "Automatic", 1598, 2.5m, 60, 0, "", "", "Petrol", 5);
-        InsertCar("Honda", "Civic", 2026, 8659000, "White", "New", "Oriel CVT", "Automatic", 1498, 2, 60, 0, "", "", "Petrol", 5);
-        InsertCar("Kia", "Sportage", 2026, 9999000, "Grey", "New", "FWD", "Automatic", 1999, 2, 75, 0, "", "", "Petrol", 5);
-        InsertCar("Hyundai", "Tucson", 2026, 8599000, "Black", "New", "GLS", "Automatic", 1999, 2, 75, 0, "", "", "Petrol", 5);
-        // Seed prices are sample catalogue values, never claimed verified.
-        Execute("UPDATE Vehicles SET PriceSource='Sample catalogue - Admin must verify price before a real deal' WHERE PriceSource=''");
+        // make, model, year, used asking price, colour, variant, transmission, cc, bargain%, days, mileage, condition, inspection, fuel, seats
+        InsertCar("Suzuki", "Alto", 2021, 2400000, "", "Used", "VXR AGS", "Automatic", 660, 3, 14, 58000, "Good (TEST sample)", "Inspection needed", "Petrol", 5);
+        InsertCar("Suzuki", "Cultus", 2021, 2950000, "", "Used", "VXL AGS", "Automatic", 998, 2.5m, 14, 62000, "Good (TEST sample)", "Inspection needed", "Petrol", 5);
+        InsertCar("Suzuki", "Wagon R", 2020, 2400000, "", "Used", "VXL AGS", "Automatic", 998, 2.5m, 14, 71000, "Good (TEST sample)", "Inspection needed", "Petrol", 5);
+        InsertCar("Honda", "City", 2021, 3950000, "", "Used", "1.2 CVT", "Automatic", 1199, 2, 14, 54000, "Good (TEST sample)", "Inspection needed", "Petrol", 5);
+        InsertCar("Toyota", "Yaris", 2021, 3950000, "", "Used", "ATIV CVT", "Automatic", 1329, 2, 14, 49000, "Good (TEST sample)", "Inspection needed", "Petrol", 5);
+        InsertCar("Toyota", "Corolla", 2020, 4800000, "", "Used", "Altis 1.6 CVT", "Automatic", 1598, 2.5m, 14, 68000, "Good (TEST sample)", "Inspection needed", "Petrol", 5);
+        InsertCar("Honda", "Civic", 2020, 5350000, "", "Used", "Oriel 1.8 CVT", "Automatic", 1799, 2, 14, 61000, "Good (TEST sample)", "Inspection needed", "Petrol", 5);
+        InsertCar("Kia", "Sportage", 2020, 5350000, "", "Used", "FWD", "Automatic", 1999, 2, 14, 72000, "Good (TEST sample)", "Inspection needed", "Petrol", 5);
+        InsertCar("Hyundai", "Tucson", 2021, 5550000, "", "Used", "GLS", "Automatic", 1999, 2, 14, 55000, "Good (TEST sample)", "Inspection needed", "Petrol", 5);
+        // Seed prices are TEST sample used-car asking prices, never claimed live market prices.
+        Execute("UPDATE Vehicles SET PriceSource='TEST sample below PakWheels average checked 2027-01-01 - Admin must verify real price' WHERE PriceSource=''");
     }
 
     // ---------------- Users and OTP (Module 1) ----------------
@@ -942,8 +942,10 @@ UPDATE Payments p
     {
         Execute("UPDATE Users SET Role=@r WHERE UserId=@id", ("@r", role), ("@id", userId));
         if (role == "Admin") Execute("INSERT IGNORE INTO Admins(AdminId,AdminLevel) VALUES(@id,'Moderator')", ("@id", userId));
-        if (role == "Dealer") Execute("INSERT IGNORE INTO Dealers(DealerId) VALUES(@id)", ("@id", userId));
-        if (role == "Buyer") Execute("INSERT IGNORE INTO Buyers(BuyerId) VALUES(@id)", ("@id", userId));
+        // Preserve existing data: converted Buyer keeps Buyers row,
+        // bookings, wishlist and history; Dealer row is added.
+        if (role == "Dealer") Execute("INSERT IGNORE INTO Dealers(DealerId,DealershipName,City) VALUES(@id,(SELECT FullName FROM Users WHERE UserId=@id),'Lahore')", ("@id", userId));
+        if (role == "Buyer" || role == "Dealer") Execute("INSERT IGNORE INTO Buyers(BuyerId) VALUES(@id)", ("@id", userId));
         Execute("DELETE FROM Sessions WHERE UserId=@id", ("@id", userId)); // role change = login again
     }
 

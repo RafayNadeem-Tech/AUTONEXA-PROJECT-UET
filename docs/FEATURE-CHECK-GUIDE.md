@@ -5,6 +5,10 @@ Use it to test the app after cloning the repo.
 Use it to show the app to sir.
 Use it to answer viva questions.
 
+Basic idea: good-condition used cars at a good price below market average.
+Car cards show year, variant, engine cc, transmission and fuel.
+Detail also shows city, mileage and condition.
+
 **Important:** All prices in the test data are TEST prices.
 They are only for checking the app.
 Admin must verify a real price before a real deal.
@@ -207,7 +211,7 @@ Do not demo a marked row to sir until it passes on your phone.
 | Compare cars | Cars tab, Compare | Add Corolla and Civic to compare. Open Compare. | Both cars show side by side in one table. | "Sir, buyers can compare two cars side by side." |
 | Wishlist and favourites | Wishlist / Favourite cars | Login as test buyer. Open Wishlist and Favourite cars. Corolla and Civic are already saved by the setup script. Add one more and remove it. **Check first, do not claim** until you see it work. | Saved deals and favourite cars show. Add/remove works. | "Sir, buyers can save cars in a wishlist." |
 | Deals list | Deals tab | Open Deals. Read target, deadline and saving on each deal. | 15 open TEST deals show. | "Sir, these are open group deals with a target and deadline." |
-| Group saving math | Deals tab, Corolla deal | Read normal price and group price. Subtract. | Saving is about Rs 187,475 per car on the TEST Corolla deal. | "Sir, the group price saves about 1.87 lakh per car in this test." |
+| Group saving math | Deals tab, Corolla deal | Read normal price and group price. Subtract. | Saving is about Rs 120,000 per car on the TEST Corolla deal. | "Sir, the group price saves about 1.20 lakh per car in this test." |
 | Join a deal and booking | My Bookings + Deal detail, Join | Login as test buyer. My Bookings already has one Corolla seat, status TokenPending, from the setup script. Then join one more deal yourself. **Check first, do not claim** until you see it work. | Sample booking shows TokenPending. Your new join creates a second booking. No money is marked paid. | "Sir, joining a deal creates a booking seat for the buyer." |
 | No proof upload | My Bookings | Open a TokenPending booking. There is no Upload Proof button. **Check first, do not claim** until you see it. | Next step says Admin will confirm the join. Token stays pending. | "Sir, proof upload is removed for now. Admin confirms the join directly." |
 | Admin confirms join | Admin, Joins & Money, Joins | Log in as Admin. Open Joins. Sample buyers wait there. Tap Confirm Join on one. **Check first, do not claim** until you see it work. | Booking becomes Confirmed. Token stays TokenPending. No money is marked paid. No receipt. The join leaves the Joins list. | "Sir, Admin confirms the join. Money is not marked paid yet." |
@@ -271,19 +275,19 @@ Do the demo in this order.
 Keep it slow and simple.
 
 1. **Login (20 seconds).**
-   "Sir, this is AutoNexa, a group car buying system."
+   "Sir, this is AutoNexa, a used-car group buying system."
    Log in as Admin. Show the OTP email.
    "Admin is created only from the terminal. OTP comes only by email."
 2. **Cars (30 seconds).**
    Open Cars. Scroll the real pictures.
    Search `Corolla`. Open the Corolla detail.
-   "Buyers search cars and open full detail with a real picture."
+   "Buyers search used cars and see year, mileage, condition and a real picture. Inspection is important before buying."
 3. **Compare (15 seconds).**
    Compare Corolla and Civic.
    "Buyers compare cars side by side."
 4. **Deals (30 seconds).**
    Open Deals. Open the Corolla group deal.
-   "Five buyers join one deal. The group price saves about 1.87 lakh per car in this test data."
+   "Five buyers join one deal. The group price saves about 1.20 lakh per car in this test data."
    Show target and deadline.
 5. **Used cars (10 seconds).**
    Show Used cars. Open the 2017 Corolla.
@@ -301,7 +305,7 @@ Say clearly: "Sir, prices in this demo are test prices. Admin verifies the real 
 ## 4. Viva questions and simple answers
 
 **Q: What is AutoNexa?**
-A: AutoNexa is a group car buying system. Many buyers join one deal. The group gets a better price. It is also a normal marketplace for people and dealers.
+A: AutoNexa is a used-car group buying system. Many buyers join one deal for a good-condition used car. A new car company price is fixed, so discount is difficult. Used-car price can be bargained with good dealers, so the group can get a better price. Inspection is important before buying.
 
 **Q: Which languages did you use?**
 A: C# for logic. XAML for mobile screens. SQL for the database. JSON for data between app and backend.
@@ -319,7 +323,7 @@ A: MySQL port 3306 is not open to the phone. Only the backend can use the databa
 A: There are 32 tables. Sixteen are from the proposal. Sixteen are extra tables for OTP, sessions, pictures, support and security.
 
 **Q: Where are cars and deals stored?**
-A: Cars are in the `Vehicles` table. New car detail is in `NewCars`. Used car detail is in `UsedCars`. Group deals are in `GroupDeals`. Pictures are in `CarImages`.
+A: Cars are in the `Vehicles` table. Used-car mileage and condition are in `UsedCars`. `NewCars` table and class stay for the OOP design, but AutoNexa listings and deals are used cars. Group deals are in `GroupDeals`. Pictures are in `CarImages`.
 
 **Q: What is inheritance in your project?**
 A: Buyer, Dealer and Admin come from the User class. NewCar and UsedCar come from the Vehicle class. They share common properties and add their own.
@@ -362,3 +366,14 @@ A: Not yet. It is a local demo. Public launch needs HTTPS hosting, a domain, leg
 
 **Q: What will you add next?**
 A: Hosted HTTPS backend, real dealer prices, verified inspection partners and push notifications after proper testing.
+
+
+## Single Cars page (separate from group deals)
+
+Single Cars tab is like a normal used-car marketplace: dealer taps
+**Add Single Car + Pictures**, adds price, year, engine cc, fuel,
+transmission, mileage, condition, city and pictures. The car stays
+hidden until Admin approves it. Buyer opens Single Cars, opens detail,
+and taps **Enquire / Buy Single**; this sends an enquiry ticket.
+No money is paid in the app for a single car. Group Deals tab stays
+separate for group bargaining.

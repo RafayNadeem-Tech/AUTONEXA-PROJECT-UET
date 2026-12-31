@@ -103,16 +103,13 @@ namespace AutoNexaAndroid.Pages
             StickyPriceLabel.Text = "PKR " + d.GroupPrice.ToString("N0");
             StickySavingLabel.Text = d.SavingOnlyText + "  |  " + d.SeatsLeft + " left";
             StickySavingLabel.TextColor = d.SavingColor;
-            bool isBuyer = ApiClient.CurrentUser?.Role == "Buyer";
+            bool isBuyer = ApiClient.CurrentUser?.Role is "Buyer" or "Dealer";
             JoinButton.IsVisible = isBuyer && d.Status == "Open";
             JoinInfoLabel.Text = isBuyer
                 ? (d.Status == "Open"
                     ? "Joining reserves your seat. Token stays pending until Admin verifies proof."
                     : "Joining is closed for this deal (" + d.Status + ").")
-                : "Only Buyer accounts join deals. " +
-                  (ApiClient.CurrentUser?.Role == "Dealer"
-                      ? "As Dealer, submit your quote from Profile > Dealer."
-                      : "As Admin, manage this deal from Profile > Admin.");
+                : "As Admin, manage this deal from Profile > Admin.";
             UpdateEmi();
         }
 

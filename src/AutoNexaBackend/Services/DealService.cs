@@ -15,17 +15,23 @@ public class DealService
     private static bool IsAdmin(UserRow u) => u != null && u.Role == "Admin" && u.IsActive;
     private static bool IsDealer(UserRow u) => u != null && u.Role == "Dealer" && u.IsActive;
     private static bool IsBuyer(UserRow u) => u != null && u.Role == "Buyer" && u.IsActive;
+    // Dealer accounts also get buyer features: a dealer can buy a
+    // single car, join another dealer's group deal, wishlist and book.
+    private static bool CanBuy(UserRow u) => u != null && u.IsActive &&
+        (u.Role == "Buyer" || u.Role == "Dealer");
 
     // ---- Module 4: join = seat reserved, token PENDING (no money yet) ----
     public (bool Ok, string Message, int BookingId) JoinDeal(UserRow buyer, int dealId, decimal tokenAmount)
     {
-        if (!IsBuyer(buyer)) return (false, "Only a Buyer account can join a group deal.", 0);
+        if (!CanBuy(buyer)) return (false, "Only a Buyer or Dealer account can join a group deal.", 0);
         if (buyer.IdentityStatus != "Verified")
             return (false, "Identity review required before joining a deal. " +
                 "Submit your CNIC in Profile and wait for Admin review. Current status: " +
                 buyer.IdentityStatus + ".", 0);
         var deal = db.GetDeal(dealId);
         if (deal == null) return (false, "Deal not found.", 0);
+        if (deal.DealerId == buyer.UserId)
+            return (false, "You cannot join your own dealer deal. Join another dealer's deal.", 0);
         db.ExpireStaleTokenPending(dealId); // release 48h unpaid seats (M5)
         try
         {
@@ -49,7 +55,7 @@ public class DealService
     public (bool Ok, string Message) CancelBooking(UserRow buyer, int bookingId,
         string bankName = null, string accountTitle = null, string accountNumber = null)
     {
-        if (!IsBuyer(buyer)) return (false, "Only a Buyer account can cancel a booking.");
+        if (!CanBuy(buyer)) return (false, "Only a Buyer or Dealer account can cancel a booking.");
         var booking = db.GetBooking(bookingId);
         if (booking == null) return (false, "Booking not found.");
         if (booking.BuyerId != buyer.UserId) return (false, "This booking is not yours.");
@@ -118,7 +124,7 @@ public class DealService
     public (bool Ok, string Message) RecordPayOrder(UserRow buyer, int bookingId,
         decimal amount, string payOrderNumber, string bankName, string branch, string payableTo = null)
     {
-        if (!IsBuyer(buyer)) return (false, "Only a Buyer account can record a pay order.");
+        if (!CanBuy(buyer)) return (false, "Only a Buyer or Dealer account can record a pay order.");
         var booking = db.GetBooking(bookingId);
         if (booking == null) return (false, "Booking not found.");
         if (booking.BuyerId != buyer.UserId) return (false, "This booking is not yours.");

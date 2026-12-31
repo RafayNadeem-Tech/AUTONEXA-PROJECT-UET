@@ -14,12 +14,12 @@
         <RefreshView Grid.Row="1" x:Name="PullRefresh" Refreshing="OnPullRefresh">
             <ScrollView>
                 <VerticalStackLayout Spacing="4" Padding="0,0,0,24">
-                    <Label Text="My cars" Style="{StaticResource HeadingLabel}" Margin="16,8,16,4" />
-                    <Label Text="Add your car details and pictures. New/edited cars stay hidden until Admin approves."
+                    <Label Text="My single cars" Style="{StaticResource HeadingLabel}" Margin="16,8,16,4" />
+                    <Label Text="Add a single car with price, details and pictures on your behalf. New/edited cars stay hidden until Admin approves."
                            Style="{StaticResource CaptionLabel}" Margin="16,0,16,6" />
-                    <Button Text="Add Car + Pictures" Margin="16,0,16,8" Clicked="OnAddCarClicked" />
+                    <Button Text="Add Single Car + Pictures" Margin="16,0,16,8" Clicked="OnAddCarClicked" />
                     <CollectionView ItemSizingStrategy="MeasureAllItems" x:Name="MyCarsList" HeightRequest="0">
-                        <CollectionView.EmptyView><Label Text="No dealer cars yet. Tap Add Car + Pictures."
+                        <CollectionView.EmptyView><Label Text="No dealer cars yet. Tap Add Single Car + Pictures."
                             Style="{StaticResource MutedLabel}" Margin="16,0" /></CollectionView.EmptyView>
                         <CollectionView.ItemTemplate>
                             <DataTemplate x:DataType="models:CarDto">

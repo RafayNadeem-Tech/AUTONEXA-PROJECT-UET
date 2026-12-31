@@ -21,7 +21,8 @@ namespace AutoNexaAndroid.Pages
           this.dealerMode = dealerMode; PicturesList.ItemsSource = pictures;
           if (dealerMode) SubtitleLabel.Text =
             "Add your car details and pictures. Car stays hidden until Admin approves it.";
-          TypePicker.SelectedIndex = 0; TransmissionPicker.SelectedIndex = 0; FuelPicker.SelectedIndex = 0;
+          TypePicker.SelectedIndex = 1; // Used by default
+          TransmissionPicker.SelectedIndex = 0; FuelPicker.SelectedIndex = 0;
           PriceDatePicker.Date = DateTime.Today;
           if (car != null) Fill(); else HeadingLabel.Text = "Add Car"; }
         private void Fill(){ HeadingLabel.Text=(dealerMode?"My Car #":"Edit Car #")+car.VehicleId; PicturesPanel.IsVisible=true;
@@ -47,7 +48,7 @@ namespace AutoNexaAndroid.Pages
             if(!guard.TryEnter()) return; SaveButton.IsEnabled=false;
             try{ var body=new{make=MakeEntry.Text.Trim(),model=ModelEntry.Text.Trim(),variant=VariantEntry.Text?.Trim()??"",
                     year=Num(YearEntry.Text,DateTime.Today.Year),basePrice=Money(PriceEntry.Text),colour=ColourEntry.Text?.Trim()??"",
-                    vehicleType=TypePicker.SelectedItem?.ToString()??"New",transmission=TransmissionPicker.SelectedItem?.ToString()??"Automatic",
+                    vehicleType=TypePicker.SelectedItem?.ToString()??"Used",transmission=TransmissionPicker.SelectedItem?.ToString()??"Automatic",
                     engineCapacityCc=Num(CcEntry.Text),fuelType=FuelPicker.SelectedItem?.ToString()??"Petrol",seats=Num(SeatsEntry.Text,5),
                     groupDiscountPercent=Money(DiscountEntry.Text),estimatedDeliveryDays=Num(DeliveryEntry.Text,60),mileageKm=Num(MileageEntry.Text),
                     condition=ConditionEntry.Text?.Trim()??"",city=CityEntry.Text?.Trim()??"",priceSource=PriceSourceEntry.Text?.Trim()??"",

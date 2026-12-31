@@ -291,9 +291,18 @@ public class AuthService
         const string generic = "Check your inbox and spam folder for a new code. If needed, wait a minute before retrying.";
         string fakeAttempt = PasswordHasher.NewSessionToken();
         var user = db.GetUserByEmail(emailAddress ?? "");
-        if (user == null || !user.IsActive) return (true, generic, fakeAttempt);
+        if (user == null || !user.IsActive)
+        {
+            Console.WriteLine("[Auth] " + purpose +
+                " OTP not sent: email is unknown or account is inactive.");
+            return (true, generic, fakeAttempt);
+        }
         if (purpose == "SignUp" && user.IsEmailVerified) return (true, generic, fakeAttempt);
-        if (purpose == "PasswordReset" && user.Role == "Admin") return (true, generic, fakeAttempt);
+        if (purpose == "PasswordReset" && user.Role == "Admin")
+        {
+            Console.WriteLine("[Auth] PasswordReset OTP not sent: Admin recovery is terminal-only.");
+            return (true, generic, fakeAttempt);
+        }
         if (purpose is "Login" or "DeleteAccount")
         {
             if (!db.IsAuthAttemptValid(attemptId, user.UserId, purpose))
@@ -328,7 +337,13 @@ public class AuthService
         if (db.OtpCapReached(user.UserId) ||
             (!email.IsConfigured &&
              !(LocalTestOtpEnabled && IsSampleAccount(emailAddress))))
+        {
+            Console.WriteLine("[Auth] " + purpose + " OTP not sent: " +
+                (db.OtpCapReached(user.UserId)
+                    ? "OTP cap reached for this account."
+                    : "SMTP is not configured."));
             return (true, generic, fakeAttempt);
+        }
         string newAttempt = db.CreateAuthAttempt(user.UserId, purpose);
         var sentNew = SendOtp(user.UserId, emailAddress, purpose, generic, newAttempt);
         db.Audit(user.UserId, sentNew.Ok ? "OtpRequested" : "OtpEmailFailed",
